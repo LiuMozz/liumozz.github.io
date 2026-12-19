@@ -1,0 +1,30 @@
+<div class="heroArea">
+  <div class="wrap hero">
+   <section class="bio">
+    <div class="location row"><span class="dot"></span>[location] <span class="sep">/</span><time id="clock"></time></div>
+    <h1><span class="hi">嗨，我是<svg viewBox="0 0 53 48"><path d="M8 25 14 6m5 25L38 15m-9 27 18-3" stroke="currentColor" stroke-width="6.2" fill="none" stroke-linecap="round"/></svg></span>
+    <span class="name">[author]<span>.</span><svg viewBox="0 0 400 28" preserveAspectRatio="none"><path fill="currentColor" d="M2 21C67 1 263-8 389 13Q403 16 394 20C270 8 136 12 10 27Q-3 28 2 21Z"/></svg></span></h1>
+    <p>[bio]</p>
+    <div class="actions row">
+     <a class="primary pill" href="[route:posts]">浏览博客 <svg class="ic"><use href="#down"/></svg></a>
+     <a class="secondary pill" href="[github]" target="_blank" rel="noreferrer"><svg class="ic"><use href="#github"/></svg>GitHub</a>
+    </div>
+   </section>
+   <div id="stage" aria-label="LiuWhite 的互动肖像">
+    <div class="halo"></div>
+    <svg class="orbit" viewBox="0 0 660 560" aria-hidden="true" preserveAspectRatio="none"><path d="M173 476C68 506 6 495 21 426C41 330 251 195 421 146C529 115 634 120 635 193C640 274 488 384 302 442" stroke="currentColor" fill="none" stroke-width="1.55" stroke-dasharray="6 8" stroke-linecap="round"/></svg>
+    <svg class="star a"><use href="#spark"/></svg><svg class="star b"><use href="#spark"/></svg><svg class="star c"><use href="#spark"/></svg><svg class="star d"><use href="#spark"/></svg>
+    <div class="ground"></div>
+    <img class="poster" src="[asset:portrait.webp]" alt="戴圆框眼镜、穿酒红色卫衣的 LiuWhite 正在挥手">
+    <canvas tabindex="0" aria-label="拖动旋转 3D 人物，也可按左右键旋转，Home 键回正"></canvas>
+    <button class="prop code" data-route="labs" title="打开实验室"><img alt="代码实验室" src="[asset:code.webp]"></button>
+    <button class="prop vinyl" data-route="music" title="打开音乐屋"><img alt="黑胶唱片 · 音乐屋" src="[asset:vinyl.webp]"></button>
+    <button class="prop game" data-route="gaming" title="打开游戏空间"><img alt="手柄 · 游戏空间" src="[asset:game.webp]"></button>
+    <div class="controls row">
+     <span class="drag row"><svg class="ic"><use href="#spin"/></svg>拖动旋转</span>
+     <button id="reset" aria-label="重置视角" title="重置视角"><svg class="ic"><use href="#rotate"/></svg></button>
+     <button id="zoom" aria-label="查看全身" aria-pressed="false" title="查看全身"><svg class="ic"><use href="#expand"/></svg></button>
+    </div>
+   </div>
+  </div>
+ </div>

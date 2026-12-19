@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SITE_NAME · LiuWhite 的展示首页</title>
+<!-- HEAD -->
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ LOGO_SVG
+ <symbol id="planet" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M4.8 12c-2 2-3.4 4-2.5 5.2 1.1 1.8 6.4.5 11.3-2.5s9.1-6.5 8-8.5c-.6-.8-2.6-.6-4.4-.2"/></symbol>
+ <symbol id="classic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M10 9v11"/></symbol>
+ <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 10L3 7m9 5 9-5m-9 5v10M7.5 4.5l9 5"/></symbol>
+ <symbol id="moon" viewBox="0 0 24 24"><path d="M20.8 14.3A9.2 9.2 0 0 1 9.7 3.2a9.1 9.1 0 1 0 11.1 11.1Z"/></symbol>
+ <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+ <symbol id="star" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M16 0C19 12 20 13 32 16C20 19 19 20 16 32C13 20 12 19 0 16C12 13 13 12 16 0Z"/></symbol>
+ <symbol id="upRight" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+</svg>
+<header>
+ <a class="brand" href="orbit.html"><svg><use href="#house"/></svg>SITE_NAME</a>
+ <nav aria-label="首页模式"><span aria-current="page"><svg><use href="#planet"/></svg>展示首页</span><a id="standard" href="index.html"><svg><use href="#classic"/></svg>常规首页</a></nav>
+ <div class="tools">
+  <button title="试载 GLB 模型" aria-label="试载 GLB 模型" id="choose"><svg><use href="#cube"/></svg></button>
+  <button title="切换深浅色" aria-label="切换深浅色" id="theme"><svg><use href="#moon"/></svg></button>
+ </div>
+</header>
+<main id="stage" aria-label="LiuWhite 个人空间">
+ <div class="floor"></div>
+ <div id="dust" aria-hidden="true"></div>
+ <h1 aria-label="LiuWhite"><span>Liu</span><span>White</span></h1>
+ <div class="sparkles" aria-hidden="true">
+  <svg><use href="#star"/></svg><svg><use href="#star"/></svg><svg><use href="#star"/></svg><svg><use href="#star"/></svg><svg><use href="#star"/></svg>
+ </div>
+ <div class="ring back" aria-hidden="true"></div>
+ <div id="figure">
+   <div class="shadow"></div>
+   <div class="feet"></div>
+   <img class="poster" src="ACTOR_WEBP" alt="LiuWhite">
+   <canvas id="person" tabindex="-1" aria-label="点击或按回车挥手，拖动或按左右键转身，Home 键回正"></canvas>
+   <svg class="hello" aria-hidden="true" viewBox="0 0 62 51"><path d="m29 39-21-3m29-9L19 10m32 12-1-17"/></svg>
+ </div>
+ <div class="ring front" aria-hidden="true"></div>
+ <div id="modules" role="navigation" aria-label="博客板块"></div>
+</main>
+<footer>
+ <div class="city"><i></i>杭州，中国 <time></time></div>
+</footer>
+<dialog aria-labelledby="dialogTitle">
+ <div class="line"><strong id="dialogTitle">人物模型</strong><button id="dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+ <p>选择或拖入一个自带贴图的 GLB，在此设备预览。刷新后恢复默认人物。</p>
+ <div class="modelName"><svg><use href="#cube"/></svg><b id="name">liu-eyes-web.glb</b></div>
+ <div class="line" id="clips" hidden><label for="clip">动画</label><select id="clip"></select></div>
+ <p role="status" id="status"></p>
+ <div class="line"><button id="restore">恢复默认</button><button id="load">选择 GLB</button></div>
+ <input type="file" accept=".glb,model/gltf-binary" id="file" hidden>
+</dialog>
+<!-- STAGE -->
+</body>
+</html>

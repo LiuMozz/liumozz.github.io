@@ -1,26 +1,33 @@
-# Dependencies
 node_modules/
-
-# Build output
-dist/
-.astro/
-.wrangler/
-
-# Logs
-npm-debug.log*
-pnpm-debug.log*
-
-# Environment variables
+/dist/
+/site/
+/pages-build/
+/index.html
+/orbit.html
+/.prototype/
+/preview/
+/orbit/preview/
+*.zip
+*.log
 .env
 .env.*
-!.env.example
-
-# Blender temp & raw heavy 3D files
-*.blend1
-*.blend2
-assets-3d/raw-avatar.glb
-__pycache__/
-
-# OS / Editor
 .DS_Store
 Thumbs.db
+__pycache__/
+*.blend
+*.blend1
+/assets/*.glb
+!/assets/liu-eyes-web.glb
+/assets/*.png
+/assets/galaxy.webp
+/assets/web.webp
+/assets/summer.webp
+/orbit/art/
+/tools/*.py
+/tools/covers.cjs
+/orbit/*.py
+/.verify-source/
+
+
+.wrangler/
+assets-3d/raw-avatar.glb

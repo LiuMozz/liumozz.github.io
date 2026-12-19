@@ -1,49 +1,51 @@
-# 猛男妙妙屋 v2 (`vibe-blog-3d`)
+# 猛男妙妙屋 · White Studio
 
-基于 **Astro + Three.js + GSAP + Cloudflare Workers Static Assets** 重构的温暖潮玩工作室风 3D 个人博客。
+这是 LiuWhite 的个人博客源码。Node.js 在构建时读取 Markdown、静态 HTML 和 JSON，输出 GitHub Pages 可以直接托管的静态站点。两个首页共享同一份人物 GLB，文章、搜索和其他内容页不加载 3D 引擎。
 
-## 核心能力
-- **温暖潮玩工作室风（Warm Tactile 3D Studio）**：日间奶油纸张色 `#FAF6F0` + 卫衣酒红 `#8E2434` / 墨镜玫瑰粉 `#D96B82` / 西湖青绿 `#226D68` + 深夜 Lo-fi 暗色模式，配备透明背景皮克斯 WebP 抠图与 GSAP 入场动效。
-- **双模皮克斯 3D 角色舞台（`src/components/HeroCharacterStage.astro`）**：
-  - 未放置 `.glb` 时，零 404 报错展示透明皮克斯 3D 造型（支持「工作室版 / 音乐极客版」切换与鼠标 3D 视差）。
-  - 放入 `public/models/avatar.glb` 后，构建/开发期自动识别并升级为 **Three.js WebGL 实时 3D 舞台**（Draco 压缩、主题联动三点灯光、OrbitControls 拖拽旋转与 `Idle` 动画）。
-- **核心 Blog + 静态 HTML 一键投送**：
-  - 一键新建 Markdown 博客：`npm run new:post "文章标题" [slug]`
-  - 一键新建独立 HTML 交互页：`npm run new:html "交互页标题" [slug]`（或直接把任意 `.html` 丢进 `public/html-posts/`）
-  - 完整配备：全站即时搜索、文章/HTML 分类与标签聚合页（`/tags/<tag>`）、年份归档（`/archives`）、RSS 订阅（`/rss.xml`）、阅读进度条、代码块一键复制、HTML 桌面/手机双视图切换。
-- **零 138 MB 音频负担**：音乐屋（`/music`）、旅行（`/travel`）、游戏（`/gaming`）全面采用外链串流与跳转卡片，`public/` 总大小仅 **~200 KB**。
-- **内置 9 个开源 Agent Skills（`.agent/skills/`）**：在本地 Antigravity IDE 打开即可直接调用 `frontend-design`、`threejs-*`、`blender-web-3d`、`astro-best-practices`、`content-collection`。
+## 本地运行
 
----
+使用 Node.js 24 与 npm，在仓库根目录运行以下命令。
 
-## 本机 Antigravity IDE + WSL Ubuntu + Blender 接力指南
-
-### 1. WSL Ubuntu 本地启动
-```bash
-git clone https://github.com/LiuMozz/vibe-blog-3d.git
-cd vibe-blog-3d
-npm install
+```sh
+npm ci
 npm run dev
 ```
-在 Windows 浏览器访问 `http://localhost:4321` 享本机 GPU 60fps 实时调试。
 
-### 2. 用本机 Blender 一键生成规范化 `avatar.glb`
-1. 使用仓库内置的皮克斯三视图 `assets-3d/reference/pixar-turnaround.jpg` 在 `vibe blog` 书签库中的 3D 工具（Tripo3D / Meshy / 混元 3D 等）生成原始网格，或通过 Blender MCP (`ahujasid/mcp-for-blender`) 精修。
-2. 运行内置自动化脚本规范化高度、居中并开启 Draco + WebP 压缩导出：
-   ```bash
-   blender --background --python assets-3d/scripts/blender_prepare_glb.py -- \
-     --input assets-3d/raw-avatar.glb \
-     --output public/models/avatar.glb \
-     --height 1.80 \
-     --decimate 0.65
-   ```
-3. 刷新 `http://localhost:4321`，首页自动激活真 3D WebGL 交互角色！
+打开 http://127.0.0.1:4321/ 。保存内容或样式会触发重新构建，刷新浏览器查看。可通过环境变量 PORT 更换端口。Windows 和 WSL 应各自在运行构建的一侧安装依赖，esbuild 的二进制与平台相关。
 
-### 3. 部署至 Cloudflare Workers (`https://liuzs.liurushwhite.workers.dev/`)
-- **方式 A（本机 WSL 一键部署）**：
-  ```bash
-  npx wrangler login
-  npm run cf:deploy
-  ```
-- **方式 B（GitHub Actions 自动发布）**：
-  已预置 `.github/workflows/deploy-cloudflare.yml`。在 GitHub 仓库 Settings → Secrets 中配置 `CLOUDFLARE_API_TOKEN` 与 `CLOUDFLARE_ACCOUNT_ID`，每次推送 `main` 即自动编译发布。
+| 命令 | 用途 |
+| --- | --- |
+| `npm run add -- "路径"` | 复制并登记一篇文章或一个作品，详见 [投稿指南](docs/CONTENT.md) |
+| `npm test` | 测试元数据、导入、草稿、重名与 Markdown 过滤 |
+| `npm run build` | 生成线上目录 `dist/` 和离线预览的 `index.html`、`orbit.html`、`site/` |
+| `npm run build -- --web-only` | 只生成线上目录 |
+| `npm run check` | 核对构建后的内部资源、链接和文件名大小写 |
+| `npm run preview` | 在本机预览当前 dist |
+
+离线版请将根目录的两个 HTML 文件与 `site/` 一起保留。第三方音乐、视频及部分外部图片需要网络。模块脚本、fetch 和其他依赖浏览器安全上下文的 HTML 作品请用 HTTP 检查。普通文章按原文展示，技术笔记里 4 处未随原文提供的本地图按文件名标记。
+
+## 代码地图
+
+| 目录 | 维护职责 |
+| --- | --- |
+| `content/site.json` | 站名、域名、简介、栏目标题与图标 |
+| `content/posts/`、`content/labs/`、`content/games/` | 文章、实验和小游戏。每个条目可为文件或独立目录 |
+| `content/data/` | 歌单、时间线、旅行和游戏视频 |
+| `assets/` | 网页模型、图标、封面与机构标识 |
+| `src/` | 常规首页、站点导航、阅读器、交互逻辑与共享样式 |
+| `orbit/` | 展示首页与模型控制。见 [3D 页面说明](orbit/README.md) |
+| `tools/lib/content.cjs` | 读取元数据、生成目录、清理 Markdown、剔除草稿 |
+| `tools/lib/layout.cjs`、`library.cjs`、`life.cjs` | 公共页面骨架、文章与归档、生活板块 |
+| `tools/build.cjs` | 生成相对路径、打包引擎、导出站点和全文索引 |
+| `tests/` | 自动测试。额外的浏览器测试可在装有 Chrome 和 Playwright 的环境下运行 `node tests/site.cjs` |
+| `AGENTS.md` | 后续接收文件时的项目操作约定 |
+
+## 推送与部署
+
+默认入口是常规首页 `/`，展示页是 `/orbit.html`。`content/site.json` 的 origin 默认指向 https://liumozz.github.io/ ，本地生成的 RSS、站点地图和 404 页使用该值。项目子路径需包含在 origin 中且以斜线结尾。GitHub Actions 会使用 Pages 返回的站点地址。
+
+1. 发布前确认域名、个人资料、外部媒体及内容可公开。检查 `git status`，源码仓不提交预览、dist、Blender 工程和 node_modules。
+2. 在 GitHub 仓库 Settings → Pages 选择 GitHub Actions。使用本项目内的 `.github/workflows/deploy.yml`，若旧仓已有发布工作流，请先合并到一份，避免同时部署。
+3. 推送到 main 或手动运行工作流。工作流安装锁定依赖、测试、构建并核对链接，仅上传 dist。若采用分支直接发布，使用静态包解压后的内容作为发布根目录。
+
+源码自带所有构建输入。

@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>测测反应力</title><meta name="description" content="看准绿灯，测一测从看见到按下需要多少毫秒。"><meta name="blog-tags" content="小游戏,反应速度">
+<style>*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle,#ffe1ac,#fff7e9 75%);color:#332619;display:grid;place-content:center;text-align:center;min-height:100dvh;font:16px/1.65 system-ui,sans-serif;padding:20px}h1{margin:0;font-size:clamp(36px,8vw,72px);letter-spacing:-.04em}button{margin:1.2em auto;background:#292320;color:white;cursor:pointer;border:0;border-radius:60px;width:min(330px,80vw);height:90px;box-shadow:0 9px 0 #23130e24;font:700 25px system-ui}button:active{transform:translateY(5px)}button.wait{background:#c63d17}button.go{background:#058448}small{color:#735841}</style></head>
+<body><h1>测测反应力</h1><p aria-live="polite">等按钮变绿后，立即按下。</p><button>开始</button><small>点击或按空格键</small>
+<script>
+const button=document.querySelector('button'),msg=document.querySelector('p')
+let timer,start,best=Infinity
+function press(){
+ if(!button.className){
+  msg.textContent='集中注意力，等绿灯。'
+  button.className='wait';button.textContent='稍等…'
+  timer=setTimeout(()=>{button.className='go';button.textContent='按下！';start=performance.now()},1300+Math.random()*2900)
+ }else{
+  clearTimeout(timer)
+  const duration=Math.round(performance.now()-start)
+  if(button.className==='go')best=Math.min(duration,best)
+  msg.textContent=button.className==='go'?'用时 '+duration+' 毫秒 · 本轮最佳 '+best+' 毫秒':'抢跑了，等绿灯再按。'
+  button.className='';button.textContent='再来一次'
+ }
+}
+button.onclick=press
+document.onkeydown=e=>{if(e.code==='Space'){e.preventDefault();if(!e.repeat)press()}}
+</script></body></html>

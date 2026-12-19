@@ -1,0 +1,50 @@
+{
+  "model": "assets/liu-eyes-web.glb",
+  "frontDegrees": -6,
+  "idleClips": [
+    "Idle",
+    "Breathing",
+    "Stand"
+  ],
+  "stepSeconds": 5.2,
+  "transitionSeconds": 1.65,
+  "links": [
+    {
+      "title": "博客文章",
+      "path": "posts",
+      "art": "assets/code.webp",
+      "tilt": -24
+    },
+    {
+      "title": "音乐屋",
+      "path": "music",
+      "art": "assets/vinyl.webp",
+      "tilt": 8
+    },
+    {
+      "title": "时间归档",
+      "path": "archives",
+      "art": "assets/archive.webp",
+      "tilt": -7
+    },
+    {
+      "title": "个人经历",
+      "path": "experience",
+      "art": "assets/work.webp",
+      "tilt": 19
+    },
+    {
+      "title": "旅行见闻",
+      "path": "travel",
+      "art": "assets/trip.webp",
+      "tilt": 2
+    },
+    {
+      "title": "游戏空间",
+      "path": "gaming",
+      "art": "assets/game.webp",
+      "tilt": -34
+    }
+  ],
+  "nativeRig": true
+}
