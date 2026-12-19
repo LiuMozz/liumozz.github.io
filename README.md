@@ -6,6 +6,8 @@
 
 ## 本地运行
 
+本机在项目根目录打开 PowerShell，运行 `.\studio.ps1 dev` 启动开发，或 `.\studio.ps1 build` 重新生成可直接打开的离线首页和站点。脚本自动使用 WSL、nvm 和 Node.js 24。本机已经安装依赖。新电脑需要先在 WSL 安装 Node.js 24 和依赖。
+
 使用 Node.js 24 与 npm，在仓库根目录运行以下命令。
 
 ```sh
