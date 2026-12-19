@@ -8,7 +8,8 @@ const {layout,theme,jsonJS}=require('./lib/layout.cjs')
 const {life}=require('./lib/life.cjs')
 process.chdir(path.resolve(__dirname,'..'))
 const site=json('content/site.json')
-if(process.env.SITE_URL)site.origin=process.env.SITE_URL.replace(/\/*$/,'/')
+if(process.argv.includes('--worker'))site.origin='https://liuzs.liurushwhite.workers.dev/'
+else if(process.env.SITE_URL)site.origin=process.env.SITE_URL.replace(/\/*$/,'/')
 const config=json('orbit/config.json')
 const all=catalog()
 const library=all.filter(p=>p.section!=='games')
@@ -38,9 +39,10 @@ async function modelBytes(){
  return (Uint8Array.fromBase64?Uint8Array.fromBase64(text):Uint8Array.from(atob(text),c=>c.charCodeAt(0))).buffer
 }
 `
-const stageScript=body=>'(()=>{\n'+bootstrap+body+'\n})()'
+const stageScript=body=>'(()=>{\n'+bootstrap+read('src/motion.js')+'\n'+body+'\n})()'
 const engineOrbit=stageScript("const cfg=JSON.parse(document.querySelector('#config').textContent)\n"+['orbit/orbit.js','orbit/face.js','orbit/actor.js'].map(read).join('\n'))
-const engineClassic=stageScript(read('src/scene.js'))
+const classicConfig={nativeRig:config.nativeRig,idleClips:config.idleClips,frontDegrees:config.frontDegrees}
+const engineClassic=stageScript('const cfg='+jsonJS(classicConfig)+'\n'+read('orbit/face.js')+'\n'+read('src/scene.js'))
 const iso=day=>new Date(day+'T00:00:00+08:00').toUTCString()
 const abs=route=>new URL(route,site.origin).href
 const rss=`<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>${e(site.name)}</title><link>${e(site.origin)}</link><description>${e(site.bio.join(''))}</description>${library.map(p=>`<item><title>${e(p.title)}</title><link>${e(abs(p.route))}</link><guid>${e(abs(p.route))}</guid>${p.date?'<pubDate>'+iso(p.date)+'</pubDate>':''}<description>${e(p.summary)}</description></item>`).join('')}</channel></rss>`
@@ -75,7 +77,8 @@ function build(offline){
  const preload=offline?'':`<link rel="preload" href="${u(model)}" as="fetch" crossorigin>`
  put('orbit.html',read('orbit/home.html').replace('<!-- HEAD -->',theme+preload+`<link rel="icon" href="${u('assets/favicon.svg')}"><link rel="stylesheet" href="${u('assets/orbit.css')}">`)
   .replace('<!-- STAGE -->',()=>`<script type="application/json" id="config">${jsonJS(cfg)}</script>`+stage('orbit.html','orbit'))
-  .replace('ACTOR_WEBP',u('assets/full.webp')).replaceAll('SITE_NAME',e(site.name)).replace('杭州，中国',e(site.location)).replace('LiuWhite 的展示首页',e(site.author)+' 的展示首页').replace('liu-eyes-web.glb',path.basename(config.model))
+  .replace('ACTOR_WEBP',u('assets/full.webp')).replaceAll('SITE_NAME',e(site.name)).replace('杭州，中国',e(site.location))
+  .replaceAll('[author]',()=>e(site.author)).replace('[authorParts]',()=>site.author.trim().split(/\s+(.*)/,2).map(word=>`<span>${e(word)}</span>`).join(' ')).replace('liu-eyes-web.glb',path.basename(config.model))
   .replace('LOGO_SVG',read('src/icons.svg').match(/<symbol id="house"[^]*?<\/symbol>/)[0]))
  for(const id of ['home','posts','labs','archives','search']){
   let html=indexPage(context(page(id),id),library)

@@ -4,15 +4,18 @@ const date=p=>(p.updated||p.date||'').replaceAll('-','.')
 const unique=a=>[...new Set(a)]
 const tagPath=tag=>'tags/'+tag.replace(/[^\p{L}\p{N}._-]/gu,c=>'~'+c.codePointAt(0).toString(16)+'~').replace(/^\./,'~2e~')+'/index.html'
 const chip=(ctx,t)=>`<a class="chip" href="${ctx.u(tagPath(t))}"># ${e(t)}</a>`
-function target({u},p){
- return `href="${u(p.route)}" data-open="${p.html?'html':'md'}" data-src="${u(p.payload)}" data-title="${e(p.title)}"`
+function itemTitle({u},p){
+ return `<strong><a class="itemLink" href="${u(p.route)}">${e(p.title)}</a></strong>`
+}
+function preview({u},p){
+ return `<button class="preview" type="button" aria-haspopup="dialog" aria-label="预览 ${e(p.title)}" data-open="${p.html?'html':'md'}" data-src="${u(p.payload)}" data-route="${u(p.route)}" data-title="${e(p.title)}">${icon('eye')}预览</button>`
 }
 function card(ctx,p,more=false){
  const cover=p.cover?`<img loading="lazy" alt="" src="${ctx.u('assets/'+p.cover)}">`:`<span class="art generated"><img src="${ctx.u('assets/'+(p.section==='games'?'game':p.html?'code':'archive')+'.webp')}" alt=""></span>`
- return `<a class="card" ${target(ctx,p)} data-kind="${e(p.kind)}" data-group="${p.section}">
- <span class="cover">${cover}${p.html&&more?`<small>${icon('expand')} 互动</small>`:''}</span>
+ return `<article class="card" data-kind="${e(p.kind)}" data-group="${p.section}">
+ <span class="cover">${cover}</span>
  <span class="meta row"><b>${e(p.kind)}</b>${date(p)?' · <time>'+date(p)+'</time>':''}</span>
- <strong>${e(p.title)}</strong>${more&&p.summary?`<span class="summary">${e(p.summary)}</span>`:''}</a>`
+ ${itemTitle(ctx,p)}${more&&p.summary?`<span class="summary">${e(p.summary)}</span>`:''}${preview(ctx,p)}</article>`
 }
 function shelf(ctx,items,title,home=false){
  const kinds=unique(items.map(p=>p.kind)).sort((a,b)=>Number(b==='技术')-Number(a==='技术'))
@@ -29,7 +32,7 @@ function indexPage(ctx,items){
  if(section==='home')return layout(ctx,ctx.site.author+' 的个人博客',homeHero(ctx)+shelf(ctx,items,'最近更新',true),'',`<!-- CLASSIC -->`)
  if(section==='archives'){
   const years=unique(items.map(p=>(p.updated||p.date).slice(0,4)||'未标日期'))
-  const timeline=years.map(year=>`<section class="archiveYear"><h2>${year}</h2><div>${items.filter(p=>((p.updated||p.date).slice(0,4)||'未标日期')===year).map(p=>`<a class="entry" ${target(ctx,p)}><time>${date(p).slice(5)}</time><strong>${e(p.title)}</strong><small>${e(p.kind)}</small>${icon('arrow')}</a>`).join('')}</div></section>`).join('')
+  const timeline=years.map(year=>`<section class="archiveYear"><h2>${year}</h2><div>${items.filter(p=>((p.updated||p.date).slice(0,4)||'未标日期')===year).map(p=>`<div class="entry"><time>${date(p).slice(5)}</time>${itemTitle(ctx,p)}<small>${e(p.kind)}</small>${preview(ctx,p)}</div>`).join('')}</div></section>`).join('')
   return layout(ctx,'时间归档',intro(ctx,null,`共 ${items.length} 篇文章与实验，按最近更新排列。`)+`<div class="wrap bodyArea timelineList">${timeline}</div>`)
  }
  if(section==='search')return layout(ctx,'站内搜索',intro(ctx)+'<div id="find" class="wrap bodyArea"></div>')

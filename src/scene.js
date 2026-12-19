@@ -16,7 +16,7 @@ async function mount(){
  light(0xfff5f0,2.19,-3,4,4)
  light(0xffd1a2,4.15,2,3,-3)
  light(0xe7f3ff,.65,3,1,3)
- const {scene:model}=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await modelBytes(),'')
+ const {scene:model,animations:clips}=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await modelBytes(),'')
  model.traverse(o=>{
    if(!o.isMesh)return
    if(o.name==='Eyes')o.morphTargetInfluences?.fill(0)
@@ -28,8 +28,34 @@ async function mount(){
    m.metalness=0
    if(m.map)m.map.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),8)
  })
- world.add(model)
- const initial=-.11
+ const initial=THREE.MathUtils.degToRad(cfg.frontDegrees)
+ const pivot=new THREE.Group()
+ pivot.add(model)
+ world.add(pivot)
+ const mixer=new THREE.AnimationMixer(model)
+ const actor={root:model,clips,mixer,pivot,front:initial,original:cfg.nativeRig}
+ const idle=clips[idleIndex(clips)]
+ const viewer=document.querySelector('#viewer')
+ let nextWave=.5, press=null
+ setUpFace(actor)
+ prepareWave(actor)
+ function greet(){
+   if(!actor.greeting||actor.greeting.isRunning()||viewer.open)return
+   actor.greeting.reset().play()
+   frame.classList.add('greeting')
+   nextWave=8+Math.random()*5
+   wake()
+ }
+ function motionPreference(){
+   restoreFace(actor.face)
+   mixer.stopAllAction()
+   actor.greetingDone=false
+   frame.classList.remove('greeting')
+   actor.action=!reduce.matches&&idle?mixer.clipAction(idle).reset().play():null
+   nextWave=.5
+   wake()
+ }
+ reduce.addEventListener('change',motionPreference)
  let yaw=initial, goal=yaw, zoom=0, full=false, dragging=false, start=0, last=0, active=true, running=false, previous=0, dirty=true
  const draw=()=>{
    const w=frame.clientWidth,h=frame.clientHeight
@@ -40,7 +66,7 @@ async function mount(){
    const x=-.035*(1-zoom)
    Object.assign(camera,{left:x-width/2,right:x+width/2,top,bottom:top-height})
    camera.updateProjectionMatrix()
-   model.rotation.y=yaw
+   pivot.rotation.y=yaw
    renderer.render(world,camera)
    dirty=false
  }
@@ -54,8 +80,23 @@ async function mount(){
    zoom+=(Number(full)-zoom)*k
    if(Math.abs(goal-yaw)<.0005)yaw=goal
    if(Math.abs(Number(full)-zoom)<.001)zoom=Number(full)
+   const elapsed=dt/1000
+   const tracking=!dragging&&!viewer.open
+   if(actor.action&&actor.greeting&&tracking&&Math.cos(yaw-initial)>.95){
+     nextWave-=elapsed
+     if(nextWave<=0)greet()
+   }
+   restoreFace(actor.face)
+   if(actor.action||actor.greeting?.isRunning())mixer.update(elapsed)
+   if(actor.greetingDone){
+     actor.greeting.stop()
+     actor.greetingDone=false
+     frame.classList.remove('greeting')
+   }
+   pivot.rotation.y=yaw
+   updateFace(actor,elapsed,tracking,.34-.145*zoom)
    draw()
-   if(yaw!==goal||zoom!==Number(full))wake()
+   if(actor.action||actor.greeting?.isRunning()||yaw!==goal||zoom!==Number(full))wake()
  }
  function wake(){if(!running){running=true;requestAnimationFrame(animate)}}
  new ResizeObserver(()=>{dirty=true;wake()}).observe(frame)
@@ -63,6 +104,7 @@ async function mount(){
  document.addEventListener('visibilitychange',wake)
  canvas.addEventListener('pointerdown',e=>{
     if(!e.isPrimary||e.button!==0)return
+    press={x:e.clientX,y:e.clientY,id:e.pointerId}
     start=e.clientX
     last=goal
     dragging=true
@@ -70,14 +112,20 @@ async function mount(){
  })
  canvas.addEventListener('pointermove',e=>{
     if(!e.isPrimary||!dragging)return
+    if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)<5)return
+    press=null
     goal=last+(e.clientX-start)*6/frame.clientWidth
     wake()
  })
- canvas.addEventListener('lostpointercapture',()=>dragging=false)
+ canvas.addEventListener('pointerup',e=>{
+   if(press?.id===e.pointerId&&Math.hypot(e.clientX-press.x,e.clientY-press.y)<5)greet()
+ })
+ canvas.addEventListener('lostpointercapture',()=>{press=null;dragging=false})
  const reset=()=>{goal=initial+2*Math.PI*Math.round((yaw-initial)/(2*Math.PI));wake()}
  canvas.onkeydown=e=>{
    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){goal+=e.key==='ArrowRight'?.4:-.4;wake();e.preventDefault()}
    if(e.key==='Home')reset()
+   if(e.key==='Enter'||e.code==='Space'){e.preventDefault();greet()}
  }
  frame.querySelector('#reset').onclick=reset
  frame.querySelector('#zoom').onclick=e=>{
@@ -89,9 +137,10 @@ async function mount(){
    e.currentTarget.setAttribute('aria-label',e.currentTarget.title)
    wake()
  }
+ motionPreference()
  draw()
  frame.classList.add('ready')
- canvas.addEventListener('webglcontextlost',()=>frame.classList.remove('ready'))
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();frame.classList.remove('ready')})
  canvas.addEventListener('webglcontextrestored',()=>{frame.classList.add('ready');dirty=true;wake()})
 }
 mount().catch(err=>console.warn('使用静态肖像',err))

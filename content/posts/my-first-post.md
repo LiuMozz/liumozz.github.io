@@ -2,7 +2,7 @@
 title: "我的第一篇博客：基于 Hugo + PaperMod 的新旅程"
 date: 2026-06-05T16:50:00+08:00
 lastmod: 2026-06-05T16:50:00+08:00
-author: "LiuMozz"
+author: "Liu Mozz"
 tags: ["Hugo", "GitHub Pages", "建站"]
 categories: ["技术"]
 description: "记录我使用 Hugo 和 PaperMod 主题搭建个人博客的过程和心得。"

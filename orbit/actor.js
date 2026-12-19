@@ -64,14 +64,7 @@ canvas.addEventListener('keydown',e=>{
 let greetingTimer, tapTimer
 function setUpGreeting(asset){
  clearTimeout(greetingTimer);clearTimeout(tapTimer);tapTimer=0
- const source=asset.clips.find(clip=>clip.name==='Wave')
- if(!asset.original||!source)return
- const overlay=THREE.AnimationUtils.makeClipAdditive(source.clone(),0,source,30)
- asset.greeting=asset.mixer.clipAction(overlay).setLoop(THREE.LoopOnce,1)
- asset.fingers=asset.root.getObjectByName('FingersR')
- asset.mixer.addEventListener('finished',event=>{
-   if(event.action===asset.greeting)asset.greetingDone=true
- })
+ prepareWave(asset)
 }
 function greet(){
  clearTimeout(greetingTimer)
@@ -106,7 +99,7 @@ function draw(t){
    }
    schedule()
  }
- updateFace(current,dt)
+ updateFace(current,dt,!dialog.open&&!pointer?.actor)
  lastFrame=t
  renderer.render(world,camera)
  poseAccent()
@@ -198,8 +191,7 @@ async function install(file){
    current=asset;world.add(pivot)
    setUpGreeting(asset)
    setUpFace(asset)
-   const names=clips.map(c=>c.name.toLowerCase())
-   const idle=cfg.idleClips.map(key=>names.findIndex(n=>n===key.toLowerCase()||n.endsWith('|'+key.toLowerCase()))).find(idx=>idx>=0)
+   const idle=idleIndex(clips)
    clipList.replaceChildren(new Option('静止姿势','-1'))
    clips.forEach((c,i)=>clipList.add(new Option((original&&({Idle:'自然呼吸 · Idle',Wave:'挥手预览 · Wave'})[c.name])||c.name||'动作 '+(i+1),String(i))))
    $('#clips').hidden=!clips.length

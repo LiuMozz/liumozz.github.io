@@ -43,3 +43,17 @@ test('拒绝越界文件名与非法日期，过滤 Markdown 中的脚本',()=>{
  assert.doesNotMatch(renderMarkdown('<script>alert(1)</script>\n\n[链接](javascript:alert(1))\n\n<img src="x" onerror="alert(1)">').article,/script|onerror/i)
 })
 
+test('条目使用全页链接，只有独立预览按钮加载弹窗内容',()=>{
+ const {card}=require('../tools/lib/library.cjs')
+ for(const html of [true,false]){
+  const route=(html?'html':'posts')+'/item/index.html'
+  const payload=html?'play/item/index.html':route
+  const item={section:html?'labs':'posts',kind:'示例',title:'页面示例',route,payload,html}
+  const content=card({u:path=>'../'+path},item,true)
+  assert.ok(content.includes('<a class="itemLink" href="../'+route+'">页面示例</a>'))
+  assert.doesNotMatch(content,/<a [^>]*data-open=/)
+  assert.match(content,/<button class="preview"[^>]+aria-haspopup="dialog"/)
+  assert.ok(content.includes('data-src="../'+payload+'" data-route="../'+route+'"'))
+  assert.equal((content.match(/data-open=/g)||[]).length,1)
+ }
+})

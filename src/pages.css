@@ -30,8 +30,17 @@ nav #lifeMenu .active:after{display:none}
 .cards:has(>.card:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
 .card{min-width:0;overflow-wrap:anywhere}
 .cover img{display:block}
-.cover small{position:absolute;top:13px;right:13px;display:flex;align-items:center;gap:6px;border-radius:26px;background:#201b19d6;color:white;padding:5px 11px;font-weight:600;font-size:12px}
-.cover small .ic{width:14px;height:14px}
+.card,.entry,.result{position:relative;isolation:isolate}
+.itemLink::after{content:"";position:absolute;inset:0;z-index:1;border-radius:14px}
+.itemLink:focus-visible{outline:none}
+.itemLink:focus-visible::after{outline:3px solid var(--accent);outline-offset:3px}
+.preview{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;min-height:34px;padding:5px 12px;border-radius:22px;background:var(--soft);color:var(--copy);font-size:13px;font-weight:600;white-space:nowrap;transition:background .18s,color .18s}
+.preview .ic{width:16px;height:16px}
+.card .preview{position:absolute;top:12px;right:12px;color:#fffaf2;background:#211a18bf;backdrop-filter:blur(10px);box-shadow:0 1px 5px #0002}
+.preview:is(:hover,:focus-visible){background:var(--ink);color:var(--base)}
+.result>span{min-width:0;overflow-wrap:anywhere}
+.result .preview{border:1px solid var(--rule)}
+@media(pointer:coarse){.preview{min-height:42px}}
 .generated{background:linear-gradient(140deg,#fff1ce,#ffc988)}
 .cover .generated img{width:64%;height:72%;object-fit:contain;rotate:-12deg;filter:drop-shadow(0 13px 11px #33150026)}
 .summary{font-size:15px;color:var(--copy);line-height:1.75;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -47,12 +56,13 @@ a.chip:hover{background:var(--ink);color:var(--base)}
 .archiveYear{display:grid;grid-template-columns:24% 1fr;padding-bottom:48px}
 .archiveYear h2{font:bold clamp(32px,3.5vw,52px)/1.3 'Segoe UI',sans-serif;color:var(--strong);letter-spacing:-.05em}
 .entry,.track{width:100%;display:grid;align-items:center;text-align:left;border-bottom:1px solid var(--rule);gap:18px;padding:19px 6px;grid-template-columns:65px 1fr auto 24px}
+.entry{grid-template-columns:65px minmax(0,1fr) auto auto}
 .entry:first-child{border-top:1px solid var(--rule)}
 .entry time,.career time,.track small{font-variant-numeric:tabular-nums;color:var(--muted)}
 .entry strong,.track strong{font-size:18px;overflow-wrap:anywhere}
 .entry small,.track span,.tracks h2 small{color:var(--muted);font-weight:400;font-size:14px;letter-spacing:0}
 .entry:hover,.track:hover,.track[aria-pressed=true]{color:var(--strong)}
-.entry .ic,.track .ic{width:18px;rotate:-45deg}
+.track .ic{width:18px;rotate:-45deg}
 .career{display:grid;grid-template-columns:22% 74px 1fr;gap:28px;padding:22px 0 54px;position:relative}
 .career:not(:last-child):before{content:"";position:absolute;top:96px;bottom:-22px;left:calc(22% + 65px);border-left:1px dashed var(--rule)}
 .career time,.career small{display:block}
@@ -88,6 +98,7 @@ a.chip:hover{background:var(--ink);color:var(--base)}
 .games:has(.card:only-child){display:block}
 .games .card:only-child{display:grid;grid-template-columns:52% 1fr;align-items:center;column-gap:6%}
 .games .card:only-child .cover{grid-row:1/4}
+.games .card:only-child .preview{right:calc(48% + 12px)}
 .games .card:only-child .meta{align-self:end}
 .games .card:only-child strong{font-size:clamp(24px,3vw,42px)}
 .games .card:only-child .summary{align-self:start}
@@ -124,6 +135,7 @@ a.chip:hover{background:var(--ink);color:var(--base)}
 .labPage{max-width:1150px}
 .workFrame{height:76dvh;margin:24px 0;border-radius:18px;border:1px solid var(--rule)}
 .focused{overflow:hidden}
+.focused :is(header,footer,.labPage>.back,.labPage>.tagList){visibility:hidden}
 .focused .workFrame{position:fixed;inset:0;width:100%;height:100dvh;z-index:8;margin:0;background:var(--base);border:0;border-radius:0}
 .focused #focusWork{position:fixed;right:16px;top:16px;z-index:9;height:38px;padding:0 16px;box-shadow:0 3px 18px #0002}
 .framed :is(header,footer,.back){display:none}
@@ -155,8 +167,9 @@ a.chip:hover{background:var(--ink);color:var(--base)}
  .bodyArea,.reading{padding:28px 0 55px}
  .archiveYear,.musicGrid,.journey,.games .card:only-child{display:block}
  .games .card:only-child{display:flex}
+ .games .card:only-child .preview{right:12px}
  .archiveYear h2{font-size:28px;margin-bottom:14px}
- .entry{grid-template-columns:44px 1fr 18px;gap:10px;padding:14px 0}
+ .entry{grid-template-columns:44px minmax(0,1fr) auto;gap:10px;padding:14px 0}
  .entry strong,.track strong,.prose{font-size:16px}
  .entry small{display:none}
  .career{grid-template-columns:46px 1fr;gap:10px 16px;padding:10px 0 36px}

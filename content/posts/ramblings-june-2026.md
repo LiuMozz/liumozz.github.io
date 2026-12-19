@@ -1,7 +1,7 @@
 ---
 title: "六月碎碎念：夏日夜风与生活里的微光"
 date: 2026-06-07T09:00:00+08:00
-author: "LiuWhite"
+author: "Liu Mozz"
 tags: ["生活", "随笔", "六月"]
 categories: ["碎碎念"]
 description: "随便写写最近的生活状态、看过的书和夏日夜晚的晚风，在琐碎的生活细节中捕捉那一抹微小的快乐。"

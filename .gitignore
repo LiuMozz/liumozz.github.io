@@ -28,6 +28,5 @@ __pycache__/
 /orbit/*.py
 /.verify-source/
 
-
 .wrangler/
 assets-3d/raw-avatar.glb

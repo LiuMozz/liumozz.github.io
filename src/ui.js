@@ -49,7 +49,7 @@ function show(title,type,url){
 }
 function openItem(link){
  const {open:type,src,title}=link.dataset
- show(title,type,link.href||src)
+ show(title,type,link.dataset.route||src)
  const frame=document.createElement('iframe')
  frame.title=title
  frame.referrerPolicy='no-referrer'
@@ -94,13 +94,16 @@ async function search(where,initial=''){
   for(const p of index){
    const value=[p.title,p.category,p.kind,...p.tags,p.summary,p.plain].join(' ').toLowerCase()
    if(!query.every(q=>value.includes(q)))continue
-   const a=document.createElement('a')
-   a.className='result';a.href=base+p.route
-   Object.assign(a.dataset,{open:p.html?'html':'md',src:base+p.payload,title:p.title})
-   a.innerHTML='<span><strong></strong><small></small></span>'+icon('arrow')
-   a.querySelector('strong').textContent=p.title
-   a.querySelector('small').textContent=[p.date,p.kind,...p.tags].filter(Boolean).join(' · ')
-   results.append(a)
+   const row=document.createElement('div')
+   row.className='result'
+   row.innerHTML='<span><strong><a class="itemLink"></a></strong><small></small></span><button type="button" class="preview" aria-haspopup="dialog">'+icon('eye')+'预览</button>'
+   const a=row.querySelector('a'),button=row.querySelector('button')
+   a.href=base+p.route
+   a.textContent=p.title
+   button.setAttribute('aria-label','预览 '+p.title)
+   Object.assign(button.dataset,{open:p.html?'html':'md',src:base+p.payload,route:base+p.route,title:p.title})
+   row.querySelector('small').textContent=[p.date,p.kind,...p.tags].filter(Boolean).join(' · ')
+   results.append(row)
   }
   if(!results.childElementCount)results.textContent='没有匹配的内容，换个关键词试试。'
  }
@@ -121,7 +124,7 @@ document.addEventListener('click',ev=>{
  life(false);menu(false)
  if(!target||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey)return
  if(target.id==='searchBtn')find()
- if(target.dataset.open){ev.preventDefault();openItem(target)}
+ if(target.matches('button[data-open]'))openItem(target)
  if(target.dataset.filter){
   all('[data-filter]').forEach(el=>el.setAttribute('aria-pressed',String(el===target)))
   all('.card').forEach(el=>el.hidden=target.dataset.filter!=='全部'&&el.dataset.kind!==target.dataset.filter)
@@ -145,8 +148,9 @@ if($('#focusWork')){
  function zoomWork(on){
   document.body.classList.toggle('focused',on)
   $('#focusWork').setAttribute('aria-pressed',String(on))
-  $('#focusWork').innerHTML=on?'缩小 '+icon('collapse'):'放大体验 '+icon('expand')
+  $('#focusWork').innerHTML=on?'查看详情 '+icon('collapse'):'放大体验 '+icon('expand')
  }
+ zoomWork(true)
  $('#focusWork').onclick=()=>zoomWork(!document.body.classList.contains('focused'))
  window.addEventListener('keydown',ev=>{if(ev.key==='Escape')zoomWork(false)})
 }

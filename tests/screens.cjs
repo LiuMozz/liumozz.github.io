@@ -15,7 +15,7 @@ try{
   await p.screenshot({path:'preview/new-'+id+'.png'})
   console.log(id,await p.title())
   if(name==='posts'){
-   await p.locator('.card').nth(2).click()
+   await p.locator('.card .preview[data-open=md]').first().click()
    await p.frameLocator('#viewer iframe').locator('article').waitFor()
    await p.screenshot({path:'preview/new-read.png'})
   }

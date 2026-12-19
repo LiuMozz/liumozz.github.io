@@ -1,6 +1,8 @@
 # 猛男妙妙屋 · White Studio
 
-这是 LiuWhite 的个人博客源码。Node.js 在构建时读取 Markdown、静态 HTML 和 JSON，输出 GitHub Pages 可以直接托管的静态站点。两个首页共享同一份人物 GLB，文章、搜索和其他内容页不加载 3D 引擎。
+这是 Liu Mozz 的个人博客源码。Node.js 在构建时读取 Markdown、静态 HTML 和 JSON，输出 GitHub Pages 可以直接托管的静态站点。两个首页共享同一份人物 GLB，文章、搜索和其他内容页不加载 3D 引擎。
+
+作者名和首页简介由 `content/site.json` 的 `author`、`bio` 统一配置。文章内单独保存的署名和摘要随内容维护。常规首页支持轻点挥手、拖动旋转和切换全身视角。开启系统的减少动态效果选项时，保留手动交互并关闭自动动画。
 
 ## 本地运行
 
@@ -37,15 +39,11 @@ npm run dev
 | `tools/lib/content.cjs` | 读取元数据、生成目录、清理 Markdown、剔除草稿 |
 | `tools/lib/layout.cjs`、`library.cjs`、`life.cjs` | 公共页面骨架、文章与归档、生活板块 |
 | `tools/build.cjs` | 生成相对路径、打包引擎、导出站点和全文索引 |
-| `tests/` | 自动测试。额外的浏览器测试可在装有 Chrome 和 Playwright 的环境下运行 `node tests/site.cjs` |
+| `tests/` | 自动测试。额外的浏览器测试可在装有 Chrome 和 Playwright 的环境下运行 `node tests/site.cjs`、`node tests/classic-motion.cjs` 和 `node orbit/animation-test.cjs` |
 | `AGENTS.md` | 后续接收文件时的项目操作约定 |
 
 ## 推送与部署
 
-默认入口是常规首页 `/`，展示页是 `/orbit.html`。`content/site.json` 的 origin 默认指向 https://liumozz.github.io/ ，本地生成的 RSS、站点地图和 404 页使用该值。项目子路径需包含在 origin 中且以斜线结尾。GitHub Actions 会使用 Pages 返回的站点地址。
+只在明确要求发布时推送。唯一源码仓库是 [LiuMozz/liumozz.github.io](https://github.com/LiuMozz/liumozz.github.io)。两个平台使用同一个 main 提交，分别构建 [GitHub Pages](https://liumozz.github.io/) 和 [Cloudflare Workers](https://liuzs.liurushwhite.workers.dev/)。常规首页在根路径，展示首页在 /orbit.html。
 
-1. 发布前确认域名、个人资料、外部媒体及内容可公开。检查 `git status`，源码仓不提交预览、dist、Blender 工程和 node_modules。
-2. 在 GitHub 仓库 Settings → Pages 选择 GitHub Actions。使用本项目内的 `.github/workflows/deploy.yml`，若旧仓已有发布工作流，请先合并到一份，避免同时部署。
-3. 推送到 main 或手动运行工作流。工作流安装锁定依赖、测试、构建并核对链接，仅上传 dist。若采用分支直接发布，使用静态包解压后的内容作为发布根目录。
-
-源码自带所有构建输入。
+构建、凭据与验收见 [发布手册](docs/RELEASE.md)。只有在 Workers 的部署步骤确实成功或已用本机 Wrangler 完成发布后，才算双站更新。

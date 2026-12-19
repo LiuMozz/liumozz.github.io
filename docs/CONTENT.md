@@ -10,7 +10,7 @@
 | 可玩作品 | `content/games/<slug>.html` 或独立目录 | 游戏空间、标签和搜索 |
 | 音乐、履历、旅行视频、游戏视频 | `content/data/` 的相应 JSON | 按数组排列，详见下文 |
 
-栏目与格式可独立指定。例如把一篇实验报告放进 labs，它仍用 Markdown 阅读器展示。Markdown 详情在 `posts/<slug>/index.html`，HTML 详情在 `html/<slug>/index.html`。卡片可直接弹窗，按 Ctrl 或 Command 点击可单开详情。
+栏目与格式可独立指定。例如把一篇实验报告放进 labs，它仍用 Markdown 阅读器展示。Markdown 详情在 `posts/<slug>/index.html`，HTML 详情在 `html/<slug>/index.html`。点击卡片、归档行、标签列表中的条目或搜索结果直接进入独立页面。Markdown 展示完整正文，HTML 默认铺满视口，点“查看详情”返回作品介绍。只有点“预览”按钮才在当前页打开弹窗。按 Ctrl 或 Command 点击链接可在新标签页打开。
 
 ## 一次投送
 
@@ -75,5 +75,5 @@ draft: false
 
 ## 验收清单
 
-执行 `npm test && npm run build && npm run check`。再用 `npm run preview` 检查新页面。核对卡片顺序、两种主题、移动宽度、中文标题、图片、代码、标签、搜索、弹窗关闭和独立链接。新实验至少完成一次真实交互。需要刷新内容时重新构建。线上仅使用 dist。
+执行 `npm test && npm run build && npm run check`。再用 `npm run preview` 检查新页面。核对卡片顺序、两种主题、移动宽度、中文标题、图片、代码、标签、搜索、弹窗关闭和独立链接。新实验至少完成一次真实交互。需要刷新内容时重新构建。默认仅在本地构建。得到明确发布指令后按 [发布手册](RELEASE.md) 操作，线上仅使用 dist。
 

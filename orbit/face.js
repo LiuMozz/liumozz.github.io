@@ -53,7 +53,7 @@ function eyelid(t){
  if(t<.092)return THREE.MathUtils.smoothstep(t,0,.092)
  return 1-THREE.MathUtils.smoothstep(t,.126,.265)
 }
-function updateFace(asset,dt){
+function updateFace(asset,dt,tracking,eyeHeight=.195){
  const f=asset.face
  if(!f)return
  if(!asset.action||reduce.matches){
@@ -68,11 +68,11 @@ function updateFace(asset,dt){
   f.next=f.elapsed+(f.double ? .11+Math.random()*.11 : 2.55+Math.random()*3.05)
  }
  f.goal.set(0,0)
- if(lookPointer.active&&!dialog.open&&!pointer?.actor){
+ if(lookPointer.active&&tracking){
   const rect=canvas.getBoundingClientRect()
   const front=1-THREE.MathUtils.smoothstep(1-Math.cos(asset.pivot.rotation.y-asset.front),.015,.36)
   const dx=lookPointer.x-rect.left-rect.width*.5
-  const dy=rect.top+rect.height*.195-lookPointer.y
+  const dy=rect.top+rect.height*eyeHeight-lookPointer.y
   f.goal.set(Math.tanh(dx/(innerWidth*.30)),Math.tanh(dy/(innerHeight*.31))).multiplyScalar(front)
   f.goal.clampLength(0,1)
  }

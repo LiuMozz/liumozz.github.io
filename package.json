@@ -1,5 +1,5 @@
 {
-  "name": "liuwhite-studio",
+  "name": "liumozz-studio",
   "private": true,
   "version": "1.0.0",
   "engines": {
@@ -7,6 +7,8 @@
   },
   "scripts": {
     "build": "node tools/build.cjs",
+    "build:worker": "node tools/build.cjs --web-only --worker",
+    "deploy:worker": "npm test && npm run build:worker && npm run check && npx --yes wrangler@4.176.0 deploy --config wrangler.jsonc",
     "dev": "node tools/dev.cjs",
     "preview": "node tools/dev.cjs --preview",
     "add": "node tools/add.cjs",

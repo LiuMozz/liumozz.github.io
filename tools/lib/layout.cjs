@@ -48,7 +48,7 @@ function intro({site,section,u},title,summary){
  return `<div class="mast"><div class="wrap mastInner"><div><h1>${e(title||name)}<em>.</em></h1><p>${e(summary||sub)}</p></div><div class="object" aria-hidden="true">${icon('spark')}<img src="${u('assets/'+img+'.webp')}" alt="">${icon('spark')}</div></div></div>`
 }
 function homeHero({u,site}){
- return hero.replace('[location]',e(site.location)).replace('[author]',e(site.author))
+ return hero.replace('[location]',e(site.location)).replaceAll('[author]',()=>e(site.author))
  .replace('[bio]',site.bio.map(e).join('<br>'))
  .replace('[github]',e(site.github))
  .replace('[route:posts]',u('posts')).replace(/\[asset:([^\]]+)\]/g,(_,s)=>u('assets/'+s))
