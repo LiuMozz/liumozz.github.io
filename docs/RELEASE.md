@@ -15,13 +15,15 @@
 
 Pages 工作流使用 Pages 返回的地址。Worker 构建使用自己的站点地址生成 RSS、站点地图和 404 页。两种构建都输出 `dist/`，每次都会重新生成目录，上传前要确认渠道。Worker 名为 `liuzs`，配置在 `wrangler.jsonc`。
 
+**只保留 GitHub Actions 自动发布。** 主仓已配置两项 Cloudflare Actions Secrets。Cloudflare 控制台中 `liuzs` 的 Workers Builds 自动构建开关应保持关闭（`auto_build_enabled=false`）。开启后，同一次推送会再触发一份部署，可能覆盖 Worker 专用的 RSS、站点地图与 404 页面。不要停用 Worker 本身。
+
 ## 发布步骤
 
 1. 记录当前远端 main 提交和 Worker 版本。以最新本地源码为准，在干净的主仓工作区准备快照，先合并远端新增内容。保留历史 `assets-3d/`、`.agent/` 和两份工作流。禁止使用旧压缩包或旧发布脚本覆盖。不要提交本机路径、密钥、`.env*`、`node_modules/`、`.prototype/`、`site/`、`dist/`、离线 HTML、原始模型或音频。
 2. Node.js 24 下运行 `npm ci`、`npm test`、`npm run build` 和 `npm run check`。有 Chrome 与 Playwright 时运行 `node tests/site.cjs`。涉及模型时加跑 `node tests/classic-motion.cjs` 和 `node orbit/animation-test.cjs`。检查暂存差异。
 3. 普通提交并只推送一次 `git push origin HEAD:main`。禁止强推。网络超时先核对远端提交。使用 GitHub API 时同样要核对父提交和 Git 数据树，非强制更新 main。
 4. 等待 [Actions](https://github.com/LiuMozz/liumozz.github.io/actions) 中 Pages 的 build、deploy 成功。单独检查 Workers 的 `Deploy static assets` 步骤。它成功则无需本地重复部署。若跳过，仅代表完成构建检查，按下节从同一提交发布。
-5. 两端分别验证首页、展示页、文章、实验、音乐页、JS、人物 GLB、RSS 和站点地图。跟随重定向，核对内容与本次构建一致。记录提交、工作流链接、Worker 版本与未发布事项。单边失败只重试失败的一侧。
+5. 两端分别验证首页、展示页、文章、实验、音乐页、JS、人物 GLB、RSS 和站点地图。跟随重定向，核对内容与本次构建一致。记录提交、工作流链接、Worker 版本与未发布事项。单边失败只重试失败的一侧。核对 Workers 工作日志中的 Current Version ID 与 Cloudflare 正在接收流量的版本。若不符，排查重复发布后再单独重跑 Workers 工作流。
 
 ## Cloudflare 凭据和本机发布
 

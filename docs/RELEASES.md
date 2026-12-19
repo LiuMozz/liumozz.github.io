@@ -1,5 +1,11 @@
 # White Studio 发布记录
 
+## 2026-12-20 · 单仓双部署（北京时间）
+
+[源码提交 8d26ac9](https://github.com/LiuMozz/liumozz.github.io/commit/8d26ac9b719a597372ca8fa99963285f31a25d91) 使用同一主仓发布 [Pages](https://github.com/LiuMozz/liumozz.github.io/actions/runs/50514799687) 和 [Cloudflare](https://github.com/LiuMozz/liumozz.github.io/actions/runs/50514799645)。上个主仓版本为 `d6ea3d7`。两个首页使用 Liu Mozz 署名，常规首页增加人物动画，条目默认全页打开，预览单独触发，音乐屋保留空歌单。
+
+旧仓已退出发布。首次双部署后检查发现，Cloudflare 的 Git 自动构建重复触发，覆盖了站点域名。关闭该开关并从同一提交重跑 Workers，生成版本 `27c1d586-240f-4896-bd56-00408d2f3ae9`。后续发布由主仓的两条 Actions 工作流负责，操作步骤见 [发布手册](RELEASE.md)。
+
 ## 2026-12-20 · 双首页首版（北京时间）
 
 | 目标 | 发布前 main | 新提交 | 自动化 |
