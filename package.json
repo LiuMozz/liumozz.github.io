@@ -1,17 +1,30 @@
 {
-  "name": "d-antigravityworkspace-daily-test-astro-temp",
+  "name": "vibe-blog-3d",
   "type": "module",
-  "version": "0.0.1",
+  "version": "2.0.0",
+  "description": "猛男妙妙屋 v2 — 温暖潮玩工作室风 3D 个人博客 (Astro + Three.js + Cloudflare Workers)",
   "engines": {
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "astro dev",
+    "dev": "astro dev --host",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "check": "astro check",
+    "new:post": "node scripts/new-content.mjs post",
+    "new:html": "node scripts/new-content.mjs html",
+    "cf:dev": "npm run build && wrangler dev",
+    "cf:deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
-    "astro": "^6.4.4"
+    "astro": "^6.4.4",
+    "@astrojs/sitemap": "^3.7.0",
+    "gsap": "^3.12.7",
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.174.0",
+    "typescript": "^5.8.2",
+    "wrangler": "^4.0.0"
   }
 }

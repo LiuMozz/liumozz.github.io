@@ -1,90 +1,90 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import VideoCard from '../components/VideoCard.astro';
-import VideoModal from '../components/VideoModal.astro';
-
-const gamingVideos = [
-  {
-    title: "Arcade Retro Challenge",
-    description: "重温经典街机，挑战高难度关卡，指尖飞舞的复古电竞快感。",
-    videoUrl: "https://www.w3schools.com/html/mov_bbb.mp4",
-    thumbnailUrl: "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=600&auto=format&fit=crop&q=80",
-    tag: "街机复古",
-    accent: "emerald" as const
-  },
-  {
-    title: "Cyberpunk Neon Nights",
-    description: "赛博朋克风霓虹街道穿梭，感受未来科技与黑夜霓虹的交织。",
-    videoUrl: "https://media.w3.org/2010/05/sintel/trailer_hd.mp4",
-    thumbnailUrl: "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600&auto=format&fit=crop&q=80",
-    tag: "赛博视觉",
-    accent: "cyan" as const
-  },
-  {
-    title: "Mechanical Keyboard Pulse",
-    description: "深夜码字与电竞神器，红光键帽轴体下的极速敲击体验。",
-    videoUrl: "https://www.w3schools.com/html/movie.mp4",
-    thumbnailUrl: "https://images.unsplash.com/photo-1612287230202-1bf1d85d1bdf?w=600&auto=format&fit=crop&q=80",
-    tag: "极客外设",
-    accent: "purple" as const
-  }
-];
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { gamingLinks } from '../data/media';
 ---
 
-<Layout 
-  title="🎮 游戏空间 | 猛男妙妙屋" 
-  description="进入猛男妙妙屋的游戏空间，这里记录了我热爱的游戏日常、复古街机和极客外设瞬间。"
->
-  <div class="gaming-page">
-    <div class="gaming-header">
-      <h1 class="page-title text-gradient-emerald">🎮 游戏空间</h1>
-      <p class="page-subtitle">指尖上的博弈，属于玩家的无尽冒险。悬停卡片预览，点击观看高清视频。</p>
-    </div>
+<BaseLayout title="游戏空间 · 猛男妙妙屋" description="主机、单机与极客外设高光收藏——外链卡片式管理。">
+  <div class="container media-page">
+    <header class="media-head">
+      <p class="section-kicker">GAMING ROOM · LINK GALLERY</p>
+      <h1 class="media-title">游戏空间</h1>
+      <p class="media-desc">轻量化外链入口，后续只需在 <code>src/data/media.ts</code> 追加你的 B 站 / YouTube 高光录屏链接即可自动更新。</p>
+    </header>
 
-    <!-- Gallery Grid -->
-    <div class="video-grid-container">
-      {gamingVideos.map(video => (
-        <VideoCard 
-          title={video.title}
-          description={video.description}
-          videoUrl={video.videoUrl}
-          thumbnailUrl={video.thumbnailUrl}
-          tag={video.tag}
-          accent={video.accent}
-        />
+    <div class="media-grid">
+      {gamingLinks.map((item) => (
+        <a href={item.externalUrl} target="_blank" rel="noopener" class="media-card surface-card interactive">
+          <div class="media-cover">
+            <img src={item.coverUrl} alt={item.title} loading="lazy" />
+            <span class="platform-badge">{item.platform} ↗</span>
+          </div>
+          <div class="media-body">
+            <div class="media-meta">
+              <span class="tag-pill teal">{item.tag}</span>
+              <span class="media-date">{item.date}</span>
+            </div>
+            <h2 class="media-card-title">{item.title}</h2>
+            <p class="media-card-desc">{item.subtitle}</p>
+          </div>
+        </a>
       ))}
     </div>
   </div>
-
-  <!-- Shared Video Modal -->
-  <VideoModal />
-</Layout>
+</BaseLayout>
 
 <style>
-  .gaming-page {
-    padding: 2rem 0;
+  .media-page { padding-top: 1.2rem; }
+  .media-head { margin-bottom: 2rem; }
+  .media-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.6vw, 2.6rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.45rem;
   }
-
-  .gaming-header {
-    text-align: center;
-    margin-bottom: 3rem;
+  .media-desc { color: var(--ink-secondary); max-width: 640px; }
+  .media-desc code {
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+    background: var(--bg-elevated);
+    padding: 0.14em 0.38em;
+    border-radius: 6px;
+    color: var(--accent-teal);
   }
-
-  .page-title {
-    font-size: 2.5rem;
-    margin-bottom: 0.5rem;
-  }
-
-  .page-subtitle {
-    color: hsl(var(--text-secondary));
-    font-size: 1.05rem;
-  }
-
-  .video-grid-container {
+  .media-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 2rem;
-    max-width: 1100px;
-    margin: 0 auto;
+    gap: 1.4rem;
   }
+  .media-card { overflow: hidden; display: flex; flex-direction: column; }
+  .media-cover {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--bg-elevated);
+  }
+  .media-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.45s var(--ease-out);
+  }
+  .media-card:hover .media-cover img { transform: scale(1.04); }
+  .platform-badge {
+    position: absolute;
+    top: 0.85rem;
+    right: 0.85rem;
+    padding: 0.28rem 0.72rem;
+    border-radius: var(--radius-pill);
+    background: rgba(29, 27, 32, 0.78);
+    color: #FAF6F0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    backdrop-filter: blur(8px);
+  }
+  .media-body { padding: 1.35rem 1.45rem; display: flex; flex-direction: column; gap: 0.55rem; }
+  .media-meta { display: flex; align-items: center; justify-content: space-between; }
+  .media-date { font-family: var(--font-mono); font-size: 0.76rem; color: var(--ink-muted); }
+  .media-card-title { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; }
+  .media-card-desc { font-size: 0.9rem; color: var(--ink-secondary); line-height: 1.6; }
 </style>

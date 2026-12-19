@@ -1,0 +1,438 @@
+---
+/**
+ * Persistent Live Three.js 3D Character Stage (OrbitalStage3D)
+ * - Loads `/models/avatar.glb` built with Blender 4.0 (Sci-Fi Pixar LiuWhite)
+ * - Supports silky pointer drag 360° orbit + clamped zoom via OrbitControls
+ * - Animates named Blender pivots (`RingOuter_Pivot`, `RingInner_Pivot`, `CharRoot`,
+ *   `Head_Pivot`, `RightArm_Pivot`, `PropLaptop_Pivot`, `PropVinyl_Pivot`, `PropCore_Pivot`)
+ * - Automatically adapts canvas size & camera framing via ResizeObserver when toggling
+ *   between Full-Viewport 3D Orbital Mode and Compact Scaled Classic Mode — zero reload!
+ */
+---
+
+<div class="orbital-canvas-root" id="orbital-canvas-root">
+  <div class="stage-ambient-glow" aria-hidden="true"></div>
+  <div class="webgl-host" id="orbital-webgl-host" aria-label="可拖拽旋转的 3D 皮克斯科幻人物模型"></div>
+
+  <div class="canvas-loading" id="canvas-loading">
+    <span class="loader-ring"></span>
+    <span>正在唤醒 3D 工作室...</span>
+  </div>
+
+  <div class="stage-hint-bar" id="stage-hint-bar">
+    <span class="hint-text">按住拖拽 360° 旋转视角 · 滚轮缩放</span>
+    <button type="button" class="reset-cam-btn" id="reset-cam-btn" title="重置镜头角度">重置视角</button>
+  </div>
+</div>
+
+<style>
+  .orbital-canvas-root {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 360px;
+    overflow: hidden;
+    user-select: none;
+    touch-action: none;
+  }
+
+  .stage-ambient-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 48%, rgba(217, 107, 130, 0.13) 0%, rgba(34, 109, 104, 0.08) 36%, transparent 68%);
+    z-index: 0;
+  }
+
+  :global([data-theme='dark']) .stage-ambient-glow {
+    background:
+      radial-gradient(circle at 50% 46%, rgba(88, 194, 185, 0.16) 0%, rgba(242, 148, 168, 0.11) 34%, transparent 68%);
+  }
+
+  .webgl-host {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    cursor: grab;
+  }
+
+  .webgl-host :global(canvas) {
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+  }
+
+  .webgl-host:active {
+    cursor: grabbing;
+  }
+
+  .canvas-loading {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+    background: color-mix(in srgb, var(--bg) 60%, transparent);
+    backdrop-filter: blur(6px);
+    transition: opacity 0.35s ease;
+  }
+
+  .canvas-loading.loaded {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .loader-ring {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2.5px solid var(--border-strong);
+    border-top-color: var(--accent-burgundy);
+    animation: spin-loader 0.8s linear infinite;
+  }
+
+  @keyframes spin-loader {
+    to { transform: rotate(360deg); }
+  }
+
+  .stage-hint-bar {
+    position: absolute;
+    left: 50%;
+    bottom: 1rem;
+    transform: translateX(-50%);
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.38rem 0.5rem 0.38rem 0.9rem;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--bg-card) 84%, transparent);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-sm);
+    white-space: nowrap;
+  }
+
+  .hint-text {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-secondary);
+  }
+
+  .reset-cam-btn {
+    padding: 0.24rem 0.65rem;
+    border-radius: var(--radius-pill);
+    background: var(--bg-elevated);
+    color: var(--accent-burgundy);
+    font-size: 0.72rem;
+    font-weight: 600;
+    border: 1px solid var(--border-subtle);
+    transition: background-color 0.18s ease, transform 0.18s ease;
+  }
+
+  .reset-cam-btn:hover {
+    background: var(--accent-burgundy-soft);
+    transform: translateY(-1px);
+  }
+</style>
+
+<script>
+  let cleanupOrbital: (() => void) | null = null;
+
+  async function bootOrbitalStage() {
+    if (cleanupOrbital) {
+      cleanupOrbital();
+      cleanupOrbital = null;
+    }
+
+    const root = document.getElementById('orbital-canvas-root');
+    const host = document.getElementById('orbital-webgl-host');
+    const loadingEl = document.getElementById('canvas-loading');
+    const resetBtn = document.getElementById('reset-cam-btn');
+
+    if (!root || !host) return;
+
+    const THREE = await import('three');
+    const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+    const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+    const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
+
+    const initW = host.clientWidth || 800;
+    const initH = host.clientHeight || 620;
+
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(34, initW / initH, 0.1, 100);
+    const defaultCamPos = new THREE.Vector3(0.32, 1.38, 4.15);
+    const defaultTarget = new THREE.Vector3(0, 1.02, 0);
+    camera.position.copy(defaultCamPos);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(initW, initH);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    host.innerHTML = '';
+    host.appendChild(renderer.domElement);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    // Cinematic 3-point Warm + Sci-Fi Lighting
+    const keyLight = new THREE.DirectionalLight(0xfff5e8, 2.3);
+    keyLight.position.set(2.8, 4.6, 3.8);
+    keyLight.castShadow = true;
+    scene.add(keyLight);
+
+    const rimLightRose = new THREE.DirectionalLight(0xf27a96, 1.45);
+    rimLightRose.position.set(-3.2, 2.8, -2.6);
+    scene.add(rimLightRose);
+
+    const fillLightTeal = new THREE.DirectionalLight(0x4fd1c5, 0.95);
+    fillLightTeal.position.set(2.4, 1.6, -2.4);
+    scene.add(fillLightTeal);
+
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.48);
+    scene.add(ambientLight);
+
+    // Subtle floating sci-fi ambient dust motes around the character
+    const particleCount = 72;
+    const pGeo = new THREE.BufferGeometry();
+    const pPositions = new Float32Array(particleCount * 3);
+    const pColors = new Float32Array(particleCount * 3);
+    const cTeal = new THREE.Color(0x38d9cc);
+    const cRose = new THREE.Color(0xf27d98);
+
+    for (let i = 0; i < particleCount; i++) {
+      const r = 1.05 + Math.random() * 1.45;
+      const theta = Math.random() * Math.PI * 2;
+      const y = 0.18 + Math.random() * 2.15;
+      pPositions[i * 3] = Math.cos(theta) * r;
+      pPositions[i * 3 + 1] = y;
+      pPositions[i * 3 + 2] = Math.sin(theta) * r;
+      const col = i % 2 === 0 ? cTeal : cRose;
+      pColors[i * 3] = col.r;
+      pColors[i * 3 + 1] = col.g;
+      pColors[i * 3 + 2] = col.b;
+    }
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+    pGeo.setAttribute('color', new THREE.BufferAttribute(pColors, 3));
+    const pMat = new THREE.PointsMaterial({
+      size: 0.032,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.72,
+      depthWrite: false,
+    });
+    const particles = new THREE.Points(pGeo, pMat);
+    scene.add(particles);
+
+    const syncThemeLights = (theme: string) => {
+      if (theme === 'dark') {
+        renderer.toneMappingExposure = 1.04;
+        keyLight.color.setHex(0xffdfc2);
+        keyLight.intensity = 1.95;
+        rimLightRose.intensity = 2.0;
+        fillLightTeal.intensity = 1.4;
+        ambientLight.intensity = 0.30;
+        pMat.opacity = 0.85;
+      } else {
+        renderer.toneMappingExposure = 0.95;
+        keyLight.color.setHex(0xfff4e6);
+        keyLight.intensity = 1.80;
+        rimLightRose.intensity = 1.15;
+        fillLightTeal.intensity = 0.80;
+        ambientLight.intensity = 0.36;
+        pMat.opacity = 0.60;
+      }
+    };
+    syncThemeLights(document.documentElement.getAttribute('data-theme') || 'light');
+
+    const onThemeEvent = (e: Event) => {
+      syncThemeLights((e as CustomEvent).detail || 'light');
+    };
+    window.addEventListener('studio-theme-change', onThemeEvent);
+
+    // Smooth 360° Pointer Drag OrbitControls
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.enablePan = false;
+    controls.enableZoom = true;
+    controls.minDistance = 2.45;
+    controls.maxDistance = 5.8;
+    controls.minPolarAngle = Math.PI * 0.24;
+    controls.maxPolarAngle = Math.PI * 0.62;
+    controls.rotateSpeed = 0.85;
+    controls.target.copy(defaultTarget);
+    controls.update();
+
+    resetBtn?.addEventListener('click', () => {
+      camera.position.copy(defaultCamPos);
+      controls.target.copy(defaultTarget);
+      controls.update();
+    });
+
+    // Named Blender pivots for lively procedural sci-fi motion
+    let charRoot: import('three').Object3D | null = null;
+    let headPivot: import('three').Object3D | null = null;
+    let rightArmPivot: import('three').Object3D | null = null;
+    let ringOuter: import('three').Object3D | null = null;
+    let ringInner: import('three').Object3D | null = null;
+    let propLaptop: import('three').Object3D | null = null;
+    let propVinyl: import('three').Object3D | null = null;
+    let propCore: import('three').Object3D | null = null;
+
+    let baseCharY = 0;
+    let baseLaptopY = 0;
+    let baseVinylY = 0;
+    let baseCoreY = 0;
+
+    const loader = new GLTFLoader();
+    loader.load(
+      '/models/avatar.glb',
+      (gltf) => {
+        const model = gltf.scene;
+        // Ensure character faces +Z towards camera (Blender front was -Y -> glTF +Z)
+        scene.add(model);
+
+        charRoot = model.getObjectByName('CharRoot') || null;
+        headPivot = model.getObjectByName('Head_Pivot') || null;
+        rightArmPivot = model.getObjectByName('RightArm_Pivot') || null;
+        ringOuter = model.getObjectByName('RingOuter_Pivot') || null;
+        ringInner = model.getObjectByName('RingInner_Pivot') || null;
+        propLaptop = model.getObjectByName('PropLaptop_Pivot') || null;
+        propVinyl = model.getObjectByName('PropVinyl_Pivot') || null;
+        propCore = model.getObjectByName('PropCore_Pivot') || null;
+
+        if (charRoot) baseCharY = charRoot.position.y;
+        if (propLaptop) baseLaptopY = propLaptop.position.y;
+        if (propVinyl) baseVinylY = propVinyl.position.y;
+        if (propCore) baseCoreY = propCore.position.y;
+
+        loadingEl?.classList.add('loaded');
+      },
+      undefined,
+      (err) => {
+        console.error('Failed to load /models/avatar.glb:', err);
+        if (loadingEl) loadingEl.textContent = '3D 模型加载失败，请刷新重试';
+      }
+    );
+
+    // Track subtle pointer look-at for head & parallax
+    let targetMouseX = 0;
+    let targetMouseY = 0;
+    const onPointerMove = (e: PointerEvent) => {
+      targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+      targetMouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+    };
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+
+    // Responsive ResizeObserver handles seamless scale transitions between 3D Orbital Mode & Classic Mode
+    const updateSize = () => {
+      const w = host.clientWidth;
+      const h = host.clientHeight;
+      if (w < 10 || h < 10) return;
+      camera.aspect = w / h;
+      // Slightly pull camera back on narrower aspect ratios (like Classic compact card or mobile)
+      const isCompact = w < 520;
+      camera.fov = isCompact ? 40 : 34;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, true);
+    };
+
+    const ro = new ResizeObserver(updateSize);
+    ro.observe(host);
+
+    const clock = new THREE.Clock();
+    let rafId = 0;
+    const stageShell = document.getElementById('home-experience-shell');
+
+    const animate = () => {
+      rafId = requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.getElapsedTime();
+
+      // Life at three tempos: breathing character, steady counter-rotating rings, gentle floating props
+      if (charRoot) {
+        charRoot.position.y = baseCharY + Math.sin(t * 1.55) * 0.018;
+      }
+      if (headPivot) {
+        const desiredY = targetMouseX * 0.22;
+        const desiredX = targetMouseY * 0.09;
+        headPivot.rotation.y += (desiredY - headPivot.rotation.y) * 0.06;
+        headPivot.rotation.x += (desiredX - headPivot.rotation.x) * 0.06;
+      }
+      if (rightArmPivot) {
+        rightArmPivot.rotation.z = Math.sin(t * 2.4) * 0.055;
+      }
+      if (ringOuter) {
+        ringOuter.rotation.z += 0.28 * dt;
+      }
+      if (ringInner) {
+        ringInner.rotation.z -= 0.42 * dt;
+      }
+      if (propLaptop) {
+        propLaptop.position.y = baseLaptopY + Math.sin(t * 1.9 + 0.6) * 0.038;
+        propLaptop.rotation.y += 0.22 * dt;
+      }
+      if (propVinyl) {
+        propVinyl.position.y = baseVinylY + Math.sin(t * 1.7 + 2.1) * 0.036;
+        propVinyl.rotation.z += 0.85 * dt;
+      }
+      if (propCore) {
+        propCore.position.y = baseCoreY + Math.sin(t * 2.2 + 1.1) * 0.042;
+        propCore.rotation.y += 0.75 * dt;
+        propCore.rotation.x += 0.35 * dt;
+      }
+
+      particles.rotation.y = t * 0.055;
+
+      controls.update();
+
+      // Feed camera orbit azimuth into foreground floating cards for physical 3D parallax feel
+      if (stageShell && stageShell.dataset.mode === 'stage') {
+        const az = controls.getAzimuthalAngle();
+        const shiftX = Math.sin(az) * 18;
+        stageShell.style.setProperty('--orbit-shift-x', `${shiftX.toFixed(1)}px`);
+      }
+
+      renderer.render(scene, camera);
+    };
+    animate();
+
+    cleanupOrbital = () => {
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('studio-theme-change', onThemeEvent);
+      controls.dispose();
+      pGeo.dispose();
+      pMat.dispose();
+      pmrem.dispose();
+      renderer.dispose();
+    };
+  }
+
+  document.addEventListener('astro:page-load', bootOrbitalStage);
+  document.addEventListener('astro:before-swap', () => {
+    if (cleanupOrbital) {
+      cleanupOrbital();
+      cleanupOrbital = null;
+    }
+  });
+</script>
