@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>从零开始的 AI + 3D 创作工作流</title>
+  <meta name="blog-date" content="2026-12-26">
+  <meta name="blog-category" content="技术">
+  <meta name="blog-tags" content="AI,3D,工作流,教程,Codex,Antigravity,Blender,Three.js,MCP">
+  <meta name="description" content="一份可跟做的入门教程。用两张图选路线，按清单准备工具，一步步完成模型获取、绑骨、GLB 导出、网页交互和发布验收。">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #0d9488;
+      --accent-soft: #f0fdfa;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      font-size: 16px;
+    }
+
+    /* Header / Hero */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 64px 24px 56px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .badge-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #e0f2fe;
+    }
+
+    .hero h1 {
+      margin: 0 0 18px;
+      font-size: clamp(26px, 4vw, 40px);
+      line-height: 1.28;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p.subtitle {
+      margin: 0 auto 24px;
+      max-width: 720px;
+      font-size: 17px;
+      color: #cbd5e1;
+      line-height: 1.7;
+    }
+
+    .meta {
+      font-size: 13px;
+      color: #94a3b8;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    /* Layout */
+    .layout {
+      max-width: 1180px;
+      margin: 36px auto 72px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    /* Sidebar TOC */
+    .toc {
+      position: sticky;
+      top: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .toc-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      margin: 0 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toc ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .toc li {
+      margin-bottom: 6px;
+    }
+
+    .toc a {
+      display: block;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .toc a:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Main Article */
+    article {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px 44px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    h2 {
+      margin: 48px 0 18px;
+      font-size: 24px;
+      line-height: 1.35;
+      color: var(--text);
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--surface-alt);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    h2:first-of-type {
+      margin-top: 0;
+    }
+
+    .sec-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    h3 {
+      margin: 28px 0 12px;
+      font-size: 18px;
+      color: #1e293b;
+    }
+
+    p {
+      margin: 0 0 16px;
+      color: #334155;
+    }
+
+    ul, ol {
+      margin: 0 0 18px;
+      padding-left: 22px;
+      color: #334155;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    strong {
+      color: var(--text);
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin: 20px 0;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+      font-size: 15px;
+    }
+
+    .callout.tip {
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .callout.warn {
+      border-left-color: var(--warn);
+      background: var(--warn-soft);
+    }
+
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    /* Cards Grid */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin: 20px 0 24px;
+    }
+
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    .card h4 {
+      margin: 0 0 8px;
+      font-size: 15.5px;
+      color: var(--text);
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0 24px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    /* Inline code & Code blocks */
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .code-block {
+      position: relative;
+      margin: 18px 0 24px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--code-bg);
+      border: 1px solid #1e293b;
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      background: #1e293b;
+      color: #94a3b8;
+      font-size: 12.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      border: none;
+      border-radius: 5px;
+      padding: 3px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    pre {
+      margin: 0;
+      padding: 16px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--code-text);
+    }
+
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    /* SVG Diagram Container */
+    .diagram-box {
+      margin: 22px 0 28px;
+      padding: 20px 16px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    .diagram-caption {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 28px 20px 48px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    @media (max-width: 960px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .toc {
+        position: static;
+      }
+      article {
+        padding: 26px 20px;
+      }
+    }
+
+    html {scroll-padding-top: 22px}
+    .toc {max-height:calc(100dvh - 48px);overflow:auto}
+    .toc a[aria-current] {background:var(--primary-soft);color:#1d4ed8;font-weight:700}
+    .toc a {font-size:14px}
+    .hero {padding-top:58px}
+    .meta {color:#cbd5e1}
+    article,.toc,.layout {min-width:0;overflow-wrap:anywhere}
+    article a,footer a {color:#1d4ed8;text-underline-offset:3px}
+    .check {display:flex;gap:10px;align-items:baseline;padding:7px 0;cursor:pointer}
+    .check input {accent-color:#0d9488;flex:none;width:16px;height:16px;align-self:flex-start;margin:5px 0 0}
+    .check:has(:checked){color:#0f766e}
+    .check+.check {border-top:1px solid #d3edea}
+    .progress {float:right;margin-left:10px;color:#0f766e;font-variant-numeric:tabular-nums}
+    .diagram-box svg {display:block;min-width:735px;margin:auto}
+    .diagram-box,.table-wrap,pre {overscroll-behavior-inline:contain}
+    .code-header {color:#cbd5e1;gap:10px}
+    .copy-btn {flex:none;padding:6px 12px;font:inherit;color:white}
+    .copy-btn:focus-visible, a:focus-visible {outline:3px solid #60a5fa;outline-offset:2px}
+    pre {tab-size:2}
+    pre code {white-space:pre}
+    .code-block.long pre {max-height:450px}
+    .code-block.prompt pre {white-space:pre-wrap;overflow-wrap:anywhere}
+    .ref {margin:10px 0;display:flex;align-items:center;gap:12px;justify-content:space-between}
+    .ref code {user-select:all;display:block;margin-top:3px}
+    .ref .copy-btn {background:#eff6ff;color:#1d4ed8;font:600 13px system-ui}
+    .back {font-weight:500;white-space:nowrap}
+    .small {font-size:14px;color:var(--text-muted)}
+    .caption {text-align:center;font-size:13px;color:var(--text-muted);margin-top:-16px}
+    .mobile {display:none}
+    @media(max-width:960px){
+      .layout{grid-template-columns:minmax(0,1fr);margin:20px auto 32px;gap:18px}
+      .toc{max-height:none}
+      .toc ul {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px}
+      .toc li{margin:0}
+      .hero{padding:38px 18px 34px}
+      .hero p.subtitle{font-size:15px}
+      .meta{gap:6px 16px}
+      .mobile{display:inline}
+    }
+    @media(max-width:640px){
+      .layout{padding:0 10px}
+      article,.toc {padding:20px 15px}
+      .toc ul {grid-template-columns:1fr}
+      h2{font-size:21px;align-items:flex-start}
+      h3{font-size:17px}
+      .callout{padding:12px}
+      .table-wrap table {min-width:540px}
+      .card-grid{grid-template-columns:minmax(0,1fr)}
+      .diagram-box{padding:12px 8px}
+      .hero h1{font-size:25px}
+      .badge-row{gap:5px}
+      .badge{padding:3px 9px;font-size:11px}
+      .code-header{font-size:12px}
+    }
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+    .diagram-box.large svg {min-width:1160px}
+    .magnify {border:none;padding:4px 8px;color:#1e40af;border-radius:5px;background:#eff6ff;cursor:pointer;font:inherit;margin-left:6px}
+    details summary {color:#1d4ed8;cursor:pointer;font-weight:600;margin-bottom:12px}
+    .section-return {display:none}
+    @media(max-width:960px){.section-return {display:block;text-align:right;font-size:13px;margin:24px 0 -26px}}
+    @media print{.diagram-box.large svg{min-width:0}.magnify,.section-return{display:none}.toc,.copy-btn,.progress,.mobile{display:none}.layout{display:block;margin:0;padding:0}
+    article{padding:0;border:0;box-shadow:none}.code-block.long pre{max-height:none}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere}.diagram-box svg{min-width:0}.hero{padding:16px}.hero *{color:#0f172a!important}}
+  </style>
+</head>
+<body>
+  <header class="hero" id="top">
+    <div class="hero-inner">
+      <div class="badge-row">
+        <span class="badge">AI + 3D 创作指南</span>
+        <span class="badge">Codex / Antigravity</span>
+        <span class="badge">Blender MCP &amp; Skills</span>
+        <span class="badge">Three.js 网页交互</span>
+      </div>
+      <h1>从零开始的 AI + 3D 创作工作流</h1>
+      <p class="subtitle">从一张参考图到一个可以拖动、点选的网页模型。先选工具和素材，再用 Blender 处理角色，最后把 Three.js 展台接入个人博客。</p>
+      <div class="meta"><span>作者 Liu Mozz</span><span>适合初次接触 3D 的个人创作者</span><span>9 章 · 2 张流程图 · 可复制模板</span></div>
+    </div>
+  </header>
+
+  <div class="layout" id="contents">
+    <nav class="toc" aria-label="文章目录">
+      <div class="toc-title">目录导航</div>
+      <ul><li><a href="#sec-1">1. 工具与文件准备</a></li>
+        <li><a href="#sec-2">2. 五阶段流程与选型</a></li>
+        <li><a href="#sec-3">3. 资源库与 AI 生成</a></li>
+        <li><a href="#sec-4">4. 修模、绑骨与导出</a></li>
+        <li><a href="#sec-5">5. 连接 MCP 与 Skills</a></li>
+        <li><a href="#sec-6">6. 启动 Three.js 展台</a></li>
+        <li><a href="#sec-7">7. 截图与录屏反馈</a></li>
+        <li><a href="#sec-8">8. 完整代码与排错</a></li>
+        <li><a href="#sec-9">9. 优化、嵌入与发布</a></li></ul>
+    </nav>
+    <article>
+<h2 id="sec-1"><span class="sec-num">1</span>开工前，准备哪些工具和文件</h2>
+<p>这次要交付一个小型 3D 展台。读者打开网页，能绕着模型转一圈、放大看细节，单击表面还能读出坐标。做完这一步，再选要不要让角色动起来。</p>
+<div class="callout "><div class="callout-title">已经有 GLB 了？</div>先做下面的准备清单，然后直接到<a href="#sec-6">第 6 章</a>启动本地服务，复制<a href="#sec-8">第 8 章</a>的完整网页。模型不完整就回到第 4 章。想从图片做自己的角色，从第 2 章开始。</div>
+<div class="callout tip checklist"><div class="callout-title"><span class="progress" aria-live="polite"></span>第一次启动前</div><label class="check"><input type="checkbox"><span>装好支持 WebGL 2 的浏览器，打开开发者工具，找到「控制台」和「网络」。</span></label>
+<label class="check"><input type="checkbox"><span>选一个能保存 UTF-8 纯文本的编辑器。用 Codex 或 Antigravity 辅助时，打开本次练习的项目目录。</span></label>
+<label class="check"><input type="checkbox"><span>准备 Python 3 或 Node.js，任选其一用于运行本地 HTTP 服务。第 6 章有对应命令。</span></label>
+<label class="check"><input type="checkbox"><span>新建 <code>my-3d</code> 文件夹，里面建 <code>source</code>、<code>web</code> 和 <code>review</code> 三个子目录。</span></label>
+<label class="check"><input type="checkbox"><span>确认能联网读取示例用的 Three.js 模块。第一次运行可以没有模型，页面会先显示蓝色方块。</span></label></div>
+<p class="small">清单供本次阅读时勾选，关闭页面后无需保留任何账户或进度数据。</p>
+<h3>1.1 按任务补工具</h3>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>什么时候需要</th><th>准备什么</th><th>怎么知道准备好了</th></tr></thead>
+<tbody><tr><td>把想法变成可执行任务</td><td>Codex 或 Antigravity，选一个工作台</td><td>让它只列出项目的三个子目录，确认打开了正确的位置。</td></tr>
+<tr><td>修模型、转格式或做动画</td><td>Blender。先用自带的立方体验证导出</td><td>能把立方体导出为 GLB，再导入空场景。</td></tr>
+<tr><td>获取个性化角色</td><td>正、侧、背三张参考图和一种 3D 生成工具</td><td>三张图里服装、比例、发型和姿势一致。</td></tr>
+<tr><td>控制人物关节</td><td>Blender 骨架，或 Mixamo、AccuRIG 辅助绑骨</td><td>转动手臂时，衣服跟随，腰部没有被拉起。</td></tr>
+<tr><td>让工作台操作 Blender</td><td>可选的 MCP 服务、配套插件和 uv 工具</td><td>能在工作台读取当前场景的对象名。</td></tr>
+<tr><td>对照与回退</td><td>截图或录屏工具、Git 或分版备份</td><td>能找到上一个可用文件和同机位截图。</td></tr></tbody></table></div>
+<h3>1.2 给文件安排固定位置</h3>
+<div class="code-block "><div class="code-header"><span>项目目录 · 仅对外提供 web 目录</span><button type="button" class="copy-btn">复制</button></div>
+<pre tabindex="0"><code>my-3d/
+  source/
+    references/       原图和三视图
+    character.blend   可以继续编辑的工程
+    original.glb      保留原始模型
+    credits.txt       来源、作者、授权与署名要求
+  web/
+    index.html        第 8 章的完整代码
+    hero_web.glb      最终导出的模型
+  review/
+    front-v1.png      正面截图
+    side-v1.png       侧面截图
+    issues.md         修改记录与验收结果</code></pre></div>
+<p>在工作台里，优先让 AI 写几何体、布局、加载代码和批量检查脚本。一个箱子可以用长宽高描述，衣褶、发丝和手掌之间的缝隙却需要从多角度检查。角色越复杂，越应该把时间留给素材选择和变形测试。</p>
+
+<a class="section-return" href="#contents">回到目录 ↑</a>
+<h2 id="sec-2"><span class="sec-num">2</span>从创意到发布的五个阶段</h2>
+<p>开工前先写一句验收目标。比如「手机竖屏能看清全身，拖动可以看背面，点到眼镜能显示命中的网格」。每走完一列，留下一份下一步能打开的文件。</p>
+<div class="diagram-box" tabindex="0" role="group" aria-label="从视觉参考、素材获取、工作台编排到反馈与发布"><svg viewBox="0 0 920 340" width="100%" style="max-width: 900px; height: auto;" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+            </marker>
+            <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+              <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08"/>
+            </filter>
+          </defs>
+
+          <!-- Background Swimlane Labels -->
+          <rect x="10" y="12" width="160" height="316" rx="10" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+          <text x="90" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">① 创意与视觉定妆</text>
+
+          <rect x="186" y="12" width="180" height="316" rx="10" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+          <text x="276" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">② 获取 3D 资产</text>
+
+          <rect x="382" y="12" width="210" height="316" rx="10" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1"/>
+          <text x="487" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#4338ca">③ 工作台编排 (核心)</text>
+
+          <rect x="608" y="12" width="144" height="316" rx="10" fill="#fffbeb" stroke="#fde68a" stroke-width="1"/>
+          <text x="680" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">④ 视觉反馈迭代</text>
+
+          <rect x="768" y="12" width="142" height="316" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+          <text x="839" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">⑤ 压缩与博客发布</text>
+
+          <!-- Stage 1 Nodes -->
+          <rect x="24" y="58" width="132" height="64" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+          <text x="90" y="84" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">参考图 / 视频抽帧</text>
+          <text x="90" y="104" text-anchor="middle" font-size="11" fill="#475569">确定构图与像素/写实风格</text>
+
+          <rect x="24" y="160" width="132" height="72" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+          <text x="90" y="185" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">AI 生图出三视图</text>
+          <text x="90" y="204" text-anchor="middle" font-size="11" fill="#475569">人形参考 T-Pose / A-Pose</text>
+          <text x="90" y="220" text-anchor="middle" font-size="10.5" fill="#64748b">四肢与躯干留出空隙</text>
+
+          <!-- Stage 2 Nodes -->
+          <rect x="200" y="58" width="152" height="70" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.5" filter="url(#shadow)"/>
+          <text x="276" y="81" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">先找现成资产</text>
+          <text x="276" y="99" text-anchor="middle" font-size="11" fill="#475569">Fab / Poly Haven / Kenney</text>
+          <text x="276" y="115" text-anchor="middle" font-size="10.5" fill="#0d9488">Mixamo 动捕 / VRoid</text>
+
+          <rect x="200" y="150" width="152" height="76" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.5" filter="url(#shadow)"/>
+          <text x="276" y="173" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">按需 AI 定制生成</text>
+          <text x="276" y="191" text-anchor="middle" font-size="11" fill="#475569">云端 Tripo / 混元 3D</text>
+          <text x="276" y="208" text-anchor="middle" font-size="10.5" fill="#64748b">本地 Hunyuan3D / TRELLIS.2</text>
+
+          <rect x="200" y="246" width="152" height="60" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.5" stroke-dasharray="4 3" filter="url(#shadow)"/>
+          <text x="276" y="270" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">纯代码体素 / CAD</text>
+          <text x="276" y="289" text-anchor="middle" font-size="10.5" fill="#475569">img2threejs / CadQuery</text>
+
+          <!-- Stage 3 Nodes (Workbench) -->
+          <rect x="396" y="54" width="182" height="58" rx="8" fill="#4338ca" filter="url(#shadow)"/>
+          <text x="487" y="79" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Codex / Antigravity</text>
+          <text x="487" y="98" text-anchor="middle" font-size="11" fill="#e0e7ff">总控工作台 + Git 存档</text>
+
+          <rect x="396" y="136" width="182" height="74" rx="8" fill="#ffffff" stroke="#6366f1" stroke-width="1.5" filter="url(#shadow)"/>
+          <text x="487" y="159" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Blender MCP + Skills</text>
+          <text x="487" y="177" text-anchor="middle" font-size="11" fill="#475569">修模减面 / 检查权重</text>
+          <text x="487" y="194" text-anchor="middle" font-size="10.5" fill="#64748b">布景 / 灯光 / 导出 GLB</text>
+
+          <rect x="396" y="232" width="182" height="74" rx="8" fill="#ffffff" stroke="#6366f1" stroke-width="1.5" filter="url(#shadow)"/>
+          <text x="487" y="255" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Three.js 网页开发</text>
+          <text x="487" y="273" text-anchor="middle" font-size="11" fill="#475569">GLTFLoader / 像素滤镜 / HUD</text>
+          <text x="487" y="290" text-anchor="middle" font-size="10.5" fill="#64748b">交互控制 / 粒子特效 / 音效</text>
+
+          <!-- Stage 4 Node -->
+          <rect x="620" y="92" width="120" height="84" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.5" filter="url(#shadow)"/>
+          <text x="680" y="118" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">视觉批注改图</text>
+          <text x="680" y="137" text-anchor="middle" font-size="11" fill="#475569">Snipaste 红框①②③</text>
+          <text x="680" y="154" text-anchor="middle" font-size="10.5" fill="#64748b">Excalidraw / 顶视图</text>
+
+          <rect x="620" y="198" width="120" height="80" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.5" filter="url(#shadow)"/>
+          <text x="680" y="223" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">录屏与自检</text>
+          <text x="680" y="242" text-anchor="middle" font-size="11" fill="#475569">录屏标出问题时间点</text>
+          <text x="680" y="259" text-anchor="middle" font-size="10.5" fill="#64748b">固定机位截图对比</text>
+
+          <!-- Stage 5 Nodes -->
+          <rect x="780" y="92" width="118" height="72" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.5" filter="url(#shadow)"/>
+          <text x="839" y="117" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">轻量化瘦身</text>
+          <text x="839" y="136" text-anchor="middle" font-size="10.5" fill="#475569">Draco + WebP 贴图</text>
+          <text x="839" y="151" text-anchor="middle" font-size="10.5" fill="#64748b">实测体积与首屏耗时</text>
+
+          <rect x="780" y="198" width="118" height="80" rx="8" fill="#0f172a" filter="url(#shadow)"/>
+          <text x="839" y="224" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">静态托管 + 博客</text>
+          <text x="839" y="243" text-anchor="middle" font-size="10.5" fill="#cbd5e1">GitHub / CF Pages</text>
+          <text x="839" y="260" text-anchor="middle" font-size="10.5" fill="#38bdf8">&lt;iframe&gt; 点击加载</text>
+
+          <!-- Arrows -->
+          <line x1="156" y1="90" x2="198" y2="90" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+          <line x1="156" y1="194" x2="198" y2="194" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+          <line x1="352" y1="93" x2="394" y2="155" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+          <line x1="352" y1="188" x2="394" y2="173" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+          <line x1="352" y1="276" x2="394" y2="270" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+          <line x1="487" y1="112" x2="487" y2="134" stroke="#4338ca" stroke-width="1.8" marker-end="url(#arrow)"/>
+          <line x1="487" y1="210" x2="487" y2="230" stroke="#4338ca" stroke-width="1.8" marker-end="url(#arrow)"/>
+          <line x1="578" y1="173" x2="618" y2="134" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+          <line x1="578" y1="269" x2="618" y2="238" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+          <line x1="740" y1="134" x2="778" y2="128" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+          <line x1="740" y1="238" x2="778" y2="238" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+          <line x1="839" y1="164" x2="839" y2="196" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+        </svg></div><p class="caption">图 1　从视觉参考、素材获取、工作台编排到反馈与发布<span class="mobile">（左右滑动查看全图）</span></p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>阶段</th><th>这一步做什么</th><th>留下什么</th></tr></thead>
+<tbody><tr><td>① 定画面</td><td>画出正面、侧面构图，标注尺寸与允许的交互</td><td>带标记的参考图和验收目标</td></tr>
+<tr><td>② 找素材</td><td>先用现成物件搭出比例，再做独有角色</td><td>原始模型、贴图与授权记录</td></tr>
+<tr><td>③ 做场景</td><td>处理网格、材质、骨架，导出并接到网页</td><td>工程文件、GLB 和能打开的网页</td></tr>
+<tr><td>④ 改细节</td><td>固定相机，每一轮只处理一组问题</td><td>前后对比图、录屏和版本记录</td></tr>
+<tr><td>⑤ 验收发布</td><td>检查资源大小、手机交互、加载失败时的表现</td><td>可独立部署的 web 文件夹</td></tr></tbody></table></div>
+<h3>按目标选择要走的分支</h3>
+<div class="diagram-box" tabindex="0" role="group" aria-label="小游戏、角色和大型场景各有不同的起步路径"><svg viewBox="0 0 880 230" width="100%" style="max-width: 860px; height: auto;" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+            </marker>
+          </defs>
+          <!-- Root -->
+          <rect x="20" y="88" width="150" height="54" rx="10" fill="#1e293b"/>
+          <text x="95" y="112" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">你想做什么作品？</text>
+          <text x="95" y="130" text-anchor="middle" font-size="11" fill="#94a3b8">按目标选最轻路径</text>
+
+          <!-- Branch 1 -->
+          <path d="M 170 105 C 215 105, 215 38, 260 38" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow2)"/>
+          <rect x="262" y="12" width="190" height="52" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+          <text x="357" y="34" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8">像素 / 体素网页小游戏</text>
+          <text x="357" y="52" text-anchor="middle" font-size="11" fill="#475569">先做轻量原型</text>
+          <line x1="452" y1="38" x2="495" y2="38" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow2)"/>
+          <rect x="498" y="12" width="362" height="52" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="679" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Three.js 方块或 Kenney/Blockbench + 像素滤镜</text>
+          <text x="679" y="52" text-anchor="middle" font-size="11" fill="#64748b">先用简单方块验证移动、碰撞和得分，再替换素材</text>
+
+          <!-- Branch 2 -->
+          <line x1="170" y1="115" x2="260" y2="115" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow2)"/>
+          <rect x="262" y="89" width="190" height="52" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+          <text x="357" y="111" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f766e">精细角色展示 / 短片场景</text>
+          <text x="357" y="129" text-anchor="middle" font-size="11" fill="#475569">定制人物、写实或二次元</text>
+          <line x1="452" y1="115" x2="495" y2="115" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow2)"/>
+          <rect x="498" y="89" width="362" height="52" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="679" y="111" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">三视图 → Tripo / 本地 3D → Blender 布景</text>
+          <text x="679" y="129" text-anchor="middle" font-size="11" fill="#64748b">检查骨骼权重与关键帧，导出带动画的 GLB</text>
+
+          <!-- Branch 3 -->
+          <path d="M 170 125 C 215 125, 215 192, 260 192" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow2)"/>
+          <rect x="262" y="166" width="190" height="52" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+          <text x="357" y="188" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b45309">大场景漫游 / 机械硬表面</text>
+          <text x="357" y="206" text-anchor="middle" font-size="11" fill="#475569">飞行模拟、建筑、精密零件</text>
+          <line x1="452" y1="192" x2="495" y2="192" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow2)"/>
+          <rect x="498" y="166" width="362" height="52" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="679" y="188" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">CesiumJS / 几何节点 / CadQuery + 现成低模 + HUD</text>
+          <text x="679" y="206" text-anchor="middle" font-size="11" fill="#64748b">大地形借力公开数据或噪声算法，零件用参数化代码保证精度</text>
+        </svg></div><p class="caption">图 2　小游戏、角色和大型场景各有不同的起步路径<span class="mobile">（左右滑动查看全图）</span></p>
+<p>做体素小游戏时，用几个方块先测移动和碰撞。做角色展示时，提前确定要不要开口说话、眨眼或弯曲手肘。做大场景时，先定比例和相机行进距离。做机械零件则要先写清楚尺寸和单位。四种练习都可以从同一个网页展台开始。</p>
+
+<a class="section-return" href="#contents">回到目录 ↑</a>
+<h2 id="sec-3"><span class="sec-num">3</span>模型从哪里来，怎样准备素材</h2>
+<h3>3.1 先找能直接使用的资产</h3>
+<p>先列一张物品清单。地板、树、路灯等配角优先复用，把定制时间留给最显眼的那个角色。原来总结里的「八成复用、两成定制」可以当作分配时间的提醒，实际数量跟着画面走。</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>资源入口</th><th>适合寻找</th><th>下载前确认</th></tr></thead>
+<tbody><tr><td>Fab、Poly Pizza</td><td>建筑、家具、小道具和原型素材</td><td>格式、面数、贴图是否齐全，以及具体资源的授权。</td></tr>
+<tr><td>Poly Haven</td><td>环境光 HDRI、材质与场景道具</td><td>先用小尺寸版本试光，高分辨率原图留在工程目录。</td></tr>
+<tr><td>Kenney、Quaternius</td><td>风格统一的低多边形角色、载具和建筑</td><td>同一套素材的单位、朝向、骨架和动作是否一致。</td></tr>
+<tr><td>Mixamo</td><td>人形角色与动作片段</td><td>使用同一角色测试多段动作，避免混用不同骨架。</td></tr>
+<tr><td>VRoid Studio / Hub</td><td>风格化人物和表情</td><td>区分自己的工程和他人的角色授权。要保留 VRM 表情、弹簧骨等扩展时，另选支持 VRM 的加载流程。</td></tr></tbody></table></div>
+<div class="callout warn"><div class="callout-title">把许可留在项目里</div>在 credits.txt 写下作者、来源链接、下载日期、可用范围和署名文字。逐项核对是否允许网页展示、修改和分发模型。需要署名时，在读者可见的位置展示。</div>
+<h3>3.2 用参考图定制角色</h3>
+<ol><li>选干净的纯色背景，人物从头到脚完整入镜。正面、侧面、背面的头顶和脚底对齐，保持同一套衣服和接近的照明。</li>
+<li>给要绑骨的人物留出活动空间。手臂稍微外展成 A 字，或平举成 T 字，手指分开，手掌不要紧贴衣服。背包、眼镜等可拆物品单独留参考图。</li>
+<li>用你已有的工作台或 Tripo、混元 3D 等服务试做低成本预览。先看背面和轮廓，确认几何可用，再生成细致纹理。使用前查看当次计费、导出权限及素材处理约定。</li>
+<li>保留原始下载包。能导出 GLB 就先验证单文件，拿到 FBX、OBJ 时把相关贴图一起放进 <code>source</code>，用 Blender 打开检查。</li></ol>
+<div class="code-block prompt"><div class="code-header"><span>可复制 · 角色三视图需求</span><button type="button" class="copy-btn">复制</button></div>
+<pre tabindex="0"><code>请根据我提供的角色参考图，排出正面、右侧面和背面三视图。
+三幅图共用同一人物、服装、发型与比例，等高并排，脚底对齐。
+采用接近正交的视角，背景干净，柔和均匀的光线。
+双臂稍微展开，手掌离开躯干，手指可辨，双腿留有间隙。
+保留鞋尖、后脑勺和衣服背面，三幅图不要相互遮挡。</code></pre></div>
+<h3>3.3 本地生成与精确建模</h3>
+<div class="card-grid"><div class="card"><h4>本地生成有机形体</h4><p>可以评估 Hunyuan3D 或 TRELLIS.2。先核对项目说明里的系统、显卡、驱动和模型许可，在隔离环境跑一个低分辨率样例。能导出并重新打开几何体后再试贴图。</p></div>
+<div class="card"><h4>尺寸明确的零件</h4><p>用 CadQuery、OpenSCAD 或 FreeCAD 写尺寸约束。先核对孔距、厚度和单位，再把用于网页的网格单独导出，原始参数文件留作修改。</p></div></div>
+<div class="callout tip"><div class="callout-title">这一关怎么过</div>在 Blender 里切换到纯色实体视图，绕模型看一圈。背面、鞋底、指缝都要有真实的几何形状。再打开材质预览，确认纹理贴合，没有丢图。</div>
+<a class="section-return" href="#contents">回到目录 ↑</a>
+<h2 id="sec-4"><span class="sec-num">4</span>在 Blender 里修模、绑骨和导出</h2>
+<p>如果你只想验证网页，可以用 Blender 初始场景的立方体。选中它，直接跳到 4.3。已有完整骨架和动作的角色，先播放一遍，通常可以跳过重新绑骨。</p>
+<h3>4.1 区分网格、骨架与权重</h3>
+<p>网格决定外形，骨架决定哪里可以动，权重决定每个顶点跟随哪根骨头。手臂和上衣如果在几何上连成一片，即使照片里看得见袖口，也很难独立转动。</p>
+<ol>
+<li>新开空场景，通过「文件 → 导入」选择匹配格式，另存为 <code>character.blend</code>。在大纲视图展开角色，找网格、骨架和材质。对已有骨架的角色，先不要整体应用变换或合并网格。</li>
+<li>切到线框或编辑模式，放大腋下、肘部和膝盖。看清哪些区域连在一起，哪些区域有足够的环形布线支撑弯曲。对粘连和大面积破洞，先修网格或重新生成。</li>
+<li>准备做一个短动作测试。静止、抬到最高、回到起点各留一帧，同一个姿势至少看正面与侧面。</li>
+</ol>
+<h3>4.2 没有骨架时，以 Mixamo 为例</h3>
+<ol>
+<li>在工程副本中留下单个中立姿势的人形。导出包含角色网格的 FBX，上传前确认有权把该模型交给外部服务。需要全程留在本机时，可改用 Blender 手工绑定。</li>
+<li>在 Mixamo 的角色上传流程中让人物面向正前方。按提示把标记对齐下巴、两侧手腕、肘部、膝盖和胯部。侧身不对称时逐个检查左右位置。</li>
+<li>完成绑定预览，先试待机，再试抬手。第一次下载带蒙皮的 FBX，导入空白 Blender 文件，查看动作编辑器中是否出现关键帧。</li>
+<li>要合并多段动作，就用同一角色获取后续片段。核对骨骼名称、比例、静止姿势，先在主骨架上试播，再分别命名并保存动作。不同骨架之间需要做动作重定向。</li>
+</ol>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>看到的现象</th><th>先检查</th><th>下一步</th></tr></thead>
+<tbody><tr><td>抬手时腰也被拉走</td><td>上臂骨骼在腰部是否有权重</td><td>在权重绘制模式修正受影响的顶点组，再复查其他姿势。</td></tr>
+<tr><td>手肘塌陷或扭曲</td><td>关节附近的布线和权重过渡</td><td>先调整权重，再比较骨架修改器中 Preserve Volume 开关前后的形状。</td></tr>
+<tr><td>关节局部褶皱过尖</td><td>网格是否完整，变形范围是否正确</td><td>在骨架修改器后尝试 Corrective Smooth。可以从 Factor 0.5、Repeat 4 开始对照，观察是否损失细节。</td></tr>
+<tr><td>手掌穿过袖口</td><td>慢放手腕经过衣服的每一帧</td><td>修正手腕路径和中间关键帧。若手与袖口粘连，先分开网格。</td></tr></tbody></table></div>
+<div class="callout warn"><div class="callout-title">不要跳过导出后的回放</div>Blender 视口里的修改器不一定能在浏览器中按同样方式实时运行。特别是保持体积和矫正平滑，先看导出的模型如何变形，再决定要不要调整权重、增加修正形态键或修改动作。</div>
+<h3>4.3 导出一个可以交给网页的文件</h3>
+<ol><li>建立单独的导出副本。选中要显示的网格、相关骨架和必要父对象。检查贴图路径，把复杂程序材质烘焙成网页可用的贴图。</li>
+<li>从「文件 → 导出 → glTF 2.0」进入导出面板，格式选 <strong>glTF Binary (.glb)</strong>。若启用「仅选中对象」，确认选择包含角色的所有部件。</li>
+<li>静态道具可以关闭动画。角色需要启用动画导出，按工程选择 Actions 或 NLA Tracks。想保留两个独立片段，就给它们设置清楚的名字，例如 <code>Idle</code> 和 <code>Wave</code>，避免误合并成一整条时间线。</li>
+<li>第一次先不压缩，输出 <code>web/hero_web.glb</code>。新开空场景把它导回去，检查贴图、朝向、动作数量与长度。保留这份通过检查的基准文件，方便后面对比。</li></ol>
+<div class="ref"><span>Blender 手册 · glTF 导入与导出<code>https://docs.blender.org/manual/en/4.0/addons/import_export/scene_gltf2.html</code></span><button type="button" class="copy-btn">复制网址</button></div>
+<div class="ref"><span>Adobe 指南 · 人形角色绑定<code>https://helpx.adobe.com/ee/creative-cloud/help/mixamo-rigging-animation.html</code></span><button type="button" class="copy-btn">复制网址</button></div>
+
+<a class="section-return" href="#contents">回到目录 ↑</a>
+<h2 id="sec-5"><span class="sec-num">5</span>让工作台连接 Blender，沉淀可复用步骤</h2>
+<p>你可以先手工完成整套练习。经常需要批量导出或反复检查时，再接入 MCP。MCP 让工作台能调用工具，Skill 则写清什么时候调用、要检查什么、结果放在哪里。</p>
+<h3>5.1 可选的 Blender MCP 连接</h3>
+<p>下面用社区项目 <code>mcp-for-blender</code> 示范。先核对来源、兼容版本和权限。它能操作打开的工程，第一次用空场景测试。工作台和 Blender 尽量先跑在同一系统环境里，方便排查路径和连接问题。</p>
+<div class="ref"><span>MCP for Blender · 项目与安装说明<code>https://github.com/ahujasid/mcp-for-blender</code></span><button type="button" class="copy-btn">复制网址</button></div>
+<ol><li>安装 Blender 并启动一次，再退出。按 uv 的安装说明准备 <code>uv</code>，重新开终端，运行 <code>uvx --version</code> 确认能找到命令。</li>
+<li>选择一种接入方式。使用下面的交互式安装时，只选你在用的工作台，核对插件与配置文件位置再确认。手动接入方式见下一段。</li></ol>
+<div class="code-block "><div class="code-header"><span>自动方式 · 在终端运行</span><button type="button" class="copy-btn">复制</button></div>
+<pre tabindex="0"><code>uvx mcp-for-blender setup</code></pre></div>
+<details><summary>手动方式 · 已有 MCP 配置时展开</summary>
+<p>先备份已有设置。使用 Codex CLI 的读者可以执行以下两行。第一行安装 Blender 端插件，第二行登记工作台端的服务。</p>
+<div class="code-block "><div class="code-header"><span>Codex CLI · 手动连接</span><button type="button" class="copy-btn">复制</button></div>
+<pre tabindex="0"><code>uvx mcp-for-blender install-addon
+codex mcp add blender -- uvx mcp-for-blender</code></pre></div>
+<p>用 Antigravity 等支持 <code>mcpServers</code> 的客户端时，安装插件后，在客户端的 MCP 配置中合并下面的 blender 条目，保留原有条目。不要把这段 JSON 粘到 TOML 文件中。</p>
+<div class="code-block "><div class="code-header"><span>JSON 客户端 · 合并到已有配置</span><button type="button" class="copy-btn">复制</button></div>
+<pre tabindex="0"><code>{
+  "mcpServers": {
+    "blender": {
+      "command": "uvx",
+      "args": ["mcp-for-blender"]
+    }
+  }
+}</code></pre></div>
+</details>
+<p>重新打开 Blender，在偏好设置的插件页确认 MCP for Blender 已启用。回到 3D 视口按 <kbd>N</kbd> 查看插件面板和服务状态。重启工作台，用下面这句做只读测试。</p>
+<div class="code-block prompt"><div class="code-header"><span>连通性测试 · 发给工作台</span><button type="button" class="copy-btn">复制</button></div>
+<pre tabindex="0"><code>请读取当前 Blender 场景，列出对象名称、类型和位置。
+不要新增、移动或删除任何对象，不要保存工程。
+如果没有可调用的 Blender 接口，请直接说明连接失败。</code></pre></div>
+<div class="callout tip"><div class="callout-title">怎样排查连接失败</div>对照大纲视图核实对象名。若读不到场景，在工作台所用的终端里检查 uvx 路径，再查 Blender 插件状态和服务端口。Windows 与 WSL 的工具路径可能不同。连接未通时继续用 Blender 手动导出。</div>
+<h3>5.2 把重复工作写成 Skill</h3>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>工作阶段</th><th>可以交给工具的动作</th><th>流程里要保留的判断</th></tr></thead>
+<tbody><tr><td>建模与素材</td><td>列对象、批量命名、生成简单几何、整理材质</td><td>单位、朝向和参考图是否一致</td></tr>
+<tr><td>场景与灯光</td><td>按尺寸摆放物体，固定相机并输出对比图</td><td>主体轮廓是否被遮挡，暗部是否还有细节</td></tr>
+<tr><td>拓扑、材质与优化</td><td>检查 UV、贴图尺寸、面数与材质槽</td><td>减面后眼镜边缘和手指是否变形</td></tr>
+<tr><td>绑定与动画</td><td>列动作、抓取关键帧、导出测试文件</td><td>关节、穿模、循环衔接和动作名</td></tr>
+<tr><td>Three.js 与浏览器</td><td>打开展台、模拟点击、截取桌面与手机画面</td><td>网页大小、坐标、首屏请求与错误信息</td></tr></tbody></table></div>
+<p>先把流程写成一份项目内的检查清单。验证稳定后，再按所用工作台的格式保存为 Skill。下面是一份可以直接改写的正文。</p>
+<div class="code-block prompt"><div class="code-header"><span>工作流模板 · 每次交付网页模型时使用</span><button type="button" class="copy-btn">复制</button></div>
+<pre tabindex="0"><code>目标：交付一份能在浏览器加载的 GLB。
+输入：source 下的工程副本、预期动作名、正面和侧面参考图。
+1. 只读列出对象、骨架、动作、贴图和缺失项。缺少素材先报告。
+2. 复制工程再修改，原始模型保持不变。记录这次改了什么。
+3. 将测试版导出到独立目录，对比导出前后动作名与材质数量。
+4. 在同一机位截正面、侧面和关节弯曲最大的那一帧。
+5. 浏览器验证加载、旋转和点选，把结果写到 review/issues.md。
+交付：文件位置、体积、通过项、失败项和可回退的版本。
+只做本地验证，发布另行确认。</code></pre></div>
+
+<a class="section-return" href="#contents">回到目录 ↑</a>
+<h2 id="sec-6"><span class="sec-num">6</span>在浏览器中跑通 Three.js 展台</h2>
+<p>先准备网页，再启动服务。第 8 章的模板只需要一个 HTML 文件。它把三个模块固定在同一个 Three.js 版本，第一次运行需要网络。你可以先用简单方块排除环境问题。</p>
+<ol>
+<li>复制<a href="#sec-8">第 8 章完整代码</a>，保存为 <code>my-3d/web/index.html</code>。检查文件扩展名，避免被编辑器保存成 <code>.html.txt</code>。</li>
+<li>在 <code>my-3d/web</code> 目录打开终端。下面三个命令选一个运行。保持终端开启。</li>
+</ol>
+<div class="code-block "><div class="code-header"><span>Windows · 已安装 Python 启动器</span><button type="button" class="copy-btn">复制</button></div>
+<pre tabindex="0"><code>py -3 -m http.server 8000 --bind 127.0.0.1</code></pre></div>
+<div class="code-block "><div class="code-header"><span>macOS / Linux / WSL · 已有 Python 3</span><button type="button" class="copy-btn">复制</button></div>
+<pre tabindex="0"><code>python3 -m http.server 8000 --bind 127.0.0.1</code></pre></div>
+<div class="code-block "><div class="code-header"><span>已有 Node.js · 首次使用可能需要下载 serve</span><button type="button" class="copy-btn">复制</button></div>
+<pre tabindex="0"><code>npx serve . --listen tcp://127.0.0.1:8000</code></pre></div>
+<p>在浏览器地址栏输入 <code>http://127.0.0.1:8000/</code>。如果端口被占用，把命令和地址里的 8000 一起改成 8001。用完后回到终端按 <kbd>Ctrl</kbd> + <kbd>C</kbd> 结束服务。</p>
+<div class="card-grid"><div class="card"><h4>第一关 · 蓝色方块</h4><p>页面出现有明暗面的蓝色方块。按住拖动能看到不同面，滚轮或双指可以缩放。点一下表面，左上角应显示网格名称和三个数值。</p></div>
+<div class="card"><h4>第二关 · 自己的模型</h4><p>把 GLB 放到 index.html 旁边，名字改成 hero_web.glb。点「载入」后，方块应被完整模型替换。顶部会列出可用的动作名。</p></div></div>
+<h3>把展台扩展成一个小场景</h3>
+<p>拿低多边形飞行场景举例。先用一块平面和方块调好地面与相机，再用一架飞机模型替换方块，接上键盘控制和跟随相机。最后再加雾、尾迹和 HTML 仪表盘。逐层打开效果，每加一层都试一次操控，出现卡顿就知道先检查哪里。</p>
+
+<a class="section-return" href="#contents">回到目录 ↑</a>
+<h2 id="sec-7"><span class="sec-num">7</span>用截图和录屏告诉 AI 怎么改</h2>
+<p>先固定视角、窗口尺寸和动画时间。用 Snipaste 或系统截图工具截一张主视图，再补一张顶视图。替换道具时可以用 Excalidraw 把新道具与旧场景并排放置。动作问题录一段短视频，标出异常出现的秒数。</p>
+<div class="card-grid"><div class="card"><h4>① 红框 · 修复或移除</h4><p>圈出穿模区域，说明要保留哪个物体、移除哪一块。</p></div>
+<div class="card"><h4>② 绿框 · 新增</h4><p>画出新增物体的范围，标出大小参照和接触面。</p></div>
+<div class="card"><h4>③ 蓝箭头 · 移动</h4><p>说明移动物体还是相机，使用屏幕方向或世界坐标，避免混用。</p></div></div>
+<div class="code-block prompt"><div class="code-header"><span>修改需求模板 · 附主视图、顶视图和录屏</span><button type="button" class="copy-btn">复制</button></div>
+<pre tabindex="0"><code>请先复述图中 ①②③ 分别涉及哪个对象，再在副本中处理。
+① 红框里的木箱穿过地板，保留木箱，让底面贴住地面。
+② 绿框处增加一盏路灯，高度与旁边的角色相同。
+③ 按蓝箭头把相机后移，保持角色朝向和焦距不变。
+录屏第 6 秒，右手穿过了袖口。请对比前后几帧，先说明原因。
+分别导出修改前后同机位截图，列出未能验证的部分。</code></pre></div>
+<div class="callout tip"><div class="callout-title">坐标到底指哪里</div>第 8 章打印的是点到的表面在世界空间中的坐标，物体原点可能在别处。挪动带父级的对象前，先把目标位置转换到父级的局部坐标。</div>
+<a class="section-return" href="#contents">回到目录 ↑</a>
+<h2 id="sec-8"><span class="sec-num">8</span>完整代码与常见问题</h2>
+<p>复制整个代码块，保存为 <code>web/index.html</code>，再按<a href="#sec-6">第 6 章</a>启动服务。这个版本会按模型的包围范围调整相机，支持普通 GLB、Meshopt 和 Draco 网格。模板只在视角或模型发生变化时重绘，默认不播放动画。</p>
+<div class="code-block long"><div class="code-header"><span>index.html · 可拖动、缩放、点选的 GLB 展台</span><button type="button" class="copy-btn">复制</button></div>
+<pre tabindex="0"><code>&lt;!doctype html&gt;
+&lt;html lang="zh-CN"&gt;
+&lt;head&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;
+&lt;title&gt;我的第一个 3D 展台&lt;/title&gt;
+&lt;style&gt;
+  body{margin:0;background:#10192e;color:white;font:15px/1.6 system-ui}
+  canvas{display:block;width:100%;height:100dvh}
+  section{position:fixed;top:16px;left:16px;right:16px;pointer-events:none}
+  button{pointer-events:auto;border:0;background:#2563eb;color:white;
+    padding:10px 14px;border-radius:8px}
+  output{display:block;width:fit-content;background:#0f172ae6;
+    padding:6px 10px;margin-top:8px;border-radius:6px;overflow-wrap:anywhere}
+&lt;/style&gt;
+&lt;script type="importmap"&gt;
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.174.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.174.0/examples/jsm/"
+}}
+&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;section&gt;
+  &lt;button id="load"&gt;载入 hero_web.glb&lt;/button&gt;
+  &lt;output id="info"&gt;拖动方块查看各面，单击查看坐标。&lt;/output&gt;
+&lt;/section&gt;
+&lt;script type="module"&gt;
+import * as THREE from 'three'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
+
+const scene = new THREE.Scene()
+const camera = new THREE.PerspectiveCamera(42, 1, 0.01, 100)
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true})
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+const canvas = renderer.domElement
+document.body.append(canvas)
+const controls = new OrbitControls(camera, canvas)
+const info = document.querySelector('#info')
+const button = document.querySelector('#load')
+let subject = new THREE.Mesh(
+  new THREE.BoxGeometry(),
+  new THREE.MeshStandardMaterial({color:0x5a91ff})
+)
+subject.name = '测试方块'
+scene.add(subject, new THREE.HemisphereLight(0xffffff, 0xa5b4fc, 1.8))
+const sun = new THREE.DirectionalLight(0xfff4e3, 2)
+sun.position.set(3, 5, 4)
+scene.add(sun)
+
+function draw() { renderer.render(scene, camera) }
+function fit() {
+  const bounds = new THREE.Box3().setFromObject(subject, true)
+  const sphere = bounds.getBoundingSphere(new THREE.Sphere())
+  const r = sphere.radius || 1
+  const half = THREE.MathUtils.degToRad(camera.fov / 2)
+  const angle = Math.min(half, Math.atan(Math.tan(half) * camera.aspect))
+  const distance = 1.15 * r / Math.sin(angle)
+  camera.near = r / 100
+  camera.far = distance * 50
+  camera.updateProjectionMatrix()
+  controls.target.copy(sphere.center)
+  camera.position.set(1, .6, 3).setLength(distance).add(controls.target)
+  controls.update()
+  draw()
+}
+function resize() {
+  renderer.setSize(innerWidth, innerHeight, false)
+  camera.aspect = innerWidth / innerHeight
+  fit()
+}
+controls.addEventListener('change', draw)
+window.addEventListener('resize', resize)
+resize()
+
+const draco = new DRACOLoader()
+draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.174.0/examples/jsm/libs/draco/')
+const loader = new GLTFLoader()
+loader.setMeshoptDecoder(MeshoptDecoder)
+loader.setDRACOLoader(draco)
+button.onclick = async () =&gt; {
+  button.disabled = true
+  info.textContent = '正在载入模型…'
+  try {
+    const gltf = await loader.loadAsync('./hero_web.glb')
+    if (new THREE.Box3().setFromObject(gltf.scene).isEmpty())
+      throw new Error('GLB 中没有可显示的网格')
+    scene.remove(subject)
+    subject.geometry.dispose()
+    subject.material.dispose()
+    subject = gltf.scene
+    scene.add(subject)
+    fit()
+    const clips = gltf.animations.map(c =&gt; c.name)
+    info.textContent = '模型已载入 · 动作 ' + (clips.join(' / ') || '无')
+    button.hidden = true
+  } catch (error) {
+    button.disabled = false
+    info.textContent = '载入失败，请检查文件名、请求状态和控制台。'
+    console.error(error)
+  }
+}
+
+const ray = new THREE.Raycaster()
+let start
+canvas.addEventListener('pointerdown', e =&gt; { start = [e.clientX,e.clientY] })
+canvas.addEventListener('click', e =&gt; {
+  if (!start || Math.hypot(e.clientX-start[0], e.clientY-start[1]) &gt; 5) return
+  const b = canvas.getBoundingClientRect()
+  const mouse = new THREE.Vector2(
+    2 * (e.clientX - b.left) / b.width - 1,
+    1 - 2 * (e.clientY - b.top) / b.height
+  )
+  ray.setFromCamera(mouse, camera)
+  const [hit] = ray.intersectObject(subject, true)
+  if (!hit) { info.textContent = '未点中模型'; return }
+  const xyz = hit.point.toArray().map(v =&gt; v.toFixed(3))
+  info.textContent = (hit.object.name || '网格') + ' · ' + xyz.join(', ')
+})
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+<h3>想让角色自动呼吸</h3>
+<p>确认加载后的动作列表里确实有 <code>Idle</code>。把下面几行放进加载成功的分支，在 <code>button.hidden = true</code> 之后、<code>catch</code> 之前。名字不同就按实际名称修改。没有骨骼动作的静态道具可以跳过。</p>
+<div class="code-block "><div class="code-header"><span>可选扩展 · 只播放待机动作</span><button type="button" class="copy-btn">复制</button></div>
+<pre tabindex="0"><code>const idle = THREE.AnimationClip.findByName(gltf.animations, 'Idle')
+if (idle &amp;&amp; !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const mixer = new THREE.AnimationMixer(subject)
+  const clock = new THREE.Clock()
+  mixer.clipAction(idle).play()
+  renderer.setAnimationLoop(() =&gt; {
+    mixer.update(Math.min(clock.getDelta(), 0.1))
+    draw()
+  })
+}</code></pre></div>
+<p>接下来想让挥手和呼吸同时发生，可以回到博客的技术栏目，继续读《让博客里的我挥挥手》。那篇案例拆开讲了参考姿势、叠加动作和鼠标拾取。</p>
+<h3>看现象定位问题</h3>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>现象</th><th>从哪里查</th><th>怎么修</th></tr></thead>
+<tbody><tr><td>只有按钮，没有蓝色方块</td><td>控制台的第一条错误，网络面板里的模块请求</td><td>检查 WebGL 2、服务地址、网络和版本。无法访问 CDN 时按安装指南改用本地模块。</td></tr>
+<tr><td>方块正常，点载入后报 404</td><td>网络面板中的 GLB 请求路径</td><td>确认文件和 HTML 同目录，注意大小写以及重复的扩展名。</td></tr>
+<tr><td>显示解码器相关错误</td><td>GLB 使用的压缩扩展与解码器请求</td><td>先用未压缩文件验证。检查 Draco 的 WASM 路径或 Meshopt 配置。</td></tr>
+<tr><td>模型有轮廓但颜色不对</td><td>材质、灯光和贴图丢失提示</td><td>重新导入 GLB 检查贴图，再分别调整灯光与材质。金属表面还要检查环境反射。</td></tr>
+<tr><td>有模型，动作列表为空</td><td>导出时是否包含骨架和动作</td><td>回到 4.3 检查导出选项、动作保存状态及所选对象。</td></tr>
+<tr><td>点选偏移或选到错误部位</td><td>画布边界、相机和遮挡物</td><td>使用画布自身的位置、宽高换算坐标，先确认最近命中的网格。</td></tr></tbody></table></div>
+<div class="ref"><span>Three.js · 安装和本地运行<code>https://threejs.org/manual/pages/installation.html</code></span><button type="button" class="copy-btn">复制网址</button></div>
+<div class="ref"><span>Three.js · GLTFLoader 与解码器<code>https://threejs.org/docs/pages/GLTFLoader.html</code></span><button type="button" class="copy-btn">复制网址</button></div>
+
+<a class="section-return" href="#contents">回到目录 ↑</a>
+<h2 id="sec-9"><span class="sec-num">9</span>控制体积，接入博客并发布</h2>
+<p>先留下未压缩 GLB、文件大小和一张固定机位截图。用浏览器网络面板禁用缓存，重新加载，在同一台设备、同一网络条件下记录点击到模型可见的时间。换每一版时只改一类资源。</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>处理顺序</th><th>动手操作</th><th>保留的依据</th></tr></thead>
+<tbody><tr><td>先看贴图</td><td>从大面积、看不清细节的材质开始，试一版 1024 像素贴图，再对比 WebP 与原图</td><td>手机正常观看距离下，眼睛、文字和边缘仍清楚。</td></tr>
+<tr><td>再看几何</td><td>移除看不到的重复几何。道具先减面，角色关节和脸部单独处理</td><td>看侧面轮廓，再播放弯肘、抬手等极端姿势。</td></tr>
+<tr><td>比较压缩</td><td>用同一份工程分别试未压缩、Draco 或 Meshopt，确认网页已配相应解码器</td><td>同时比较传输量、解码耗时和可交互时间。</td></tr>
+<tr><td>控制渲染</td><td>限制像素比，减少阴影和后处理，静态场景按需绘制</td><td>在手机上连续拖动、缩放和旋转屏幕，观察掉帧与发热。</td></tr></tbody></table></div>
+<p>这个博客使用的角色 GLB 约为 3.6 MiB，使用 Meshopt 和 WebP。这个数字只对应这一份模型。做自己的版本时，还要把脚本、解码器、其他贴图和首屏请求一起计入。</p>
+<h3>9.1 从本地展台到线上地址</h3>
+<ol><li>确认对外提供的目录只有 <code>web</code> 里的网页、模型和必要资源。把需要展示的署名补到页面。不要上传工程副本、私人参考图、令牌或本地配置。</li>
+<li>选定一个静态网站项目，例如 GitHub Pages 或 Cloudflare Pages。把 <code>web</code> 内容作为站点根目录，或把整个文件夹放在博客的 <code>demo/</code> 子路径。已有主页时先确认目标路径，避免覆盖主页。</li>
+<li>准备好再执行发布。打开实际地址，再检查一次 GLB 是否返回成功、刷新后相对路径是否正确、手机网络下能否正常点选。</li></ol>
+<h3>9.2 读者点开时再加载</h3>
+<p>如果博客支持自定义 HTML 和脚本，可以把下面这段放进文章模板。这里假设作品在当前页旁边的 <code>demo/</code> 子目录。点「关闭展台」会移除 iframe，再次打开时重新加载。限制脚本的 Markdown 编辑器可以直接给作品放一个链接。</p>
+<div class="code-block "><div class="code-header"><span>嵌入示例 · 将 ./demo/index.html 换成作品地址</span><button type="button" class="copy-btn">复制</button></div>
+<pre tabindex="0"><code>&lt;div id="demo-box"&gt;
+  &lt;button type="button" aria-expanded="false"&gt;打开 3D 展台&lt;/button&gt;
+&lt;/div&gt;
+&lt;script&gt;
+  const box = document.querySelector('#demo-box')
+  const toggle = box.querySelector('button')
+  toggle.onclick = () =&gt; {
+    let frame = box.querySelector('iframe')
+    if (frame) {
+      frame.remove()
+      toggle.textContent = '打开 3D 展台'
+      toggle.setAttribute('aria-expanded', 'false')
+      return
+    }
+    frame = document.createElement('iframe')
+    frame.src = './demo/index.html'
+    frame.title = '可交互的 3D 模型'
+    frame.style.cssText = 'display:block;width:100%;height:480px;border:0'
+    box.append(frame)
+    toggle.textContent = '关闭展台'
+    toggle.setAttribute('aria-expanded', 'true')
+  }
+&lt;/script&gt;</code></pre></div>
+<div class="callout tip checklist"><div class="callout-title"><span class="progress" aria-live="polite"></span>交付前最后检查</div><label class="check"><input type="checkbox"><span>首次打开文章时，网络面板里没有请求角色模型。</span></label>
+<label class="check"><input type="checkbox"><span>手动打开作品后，首次加载和再次打开都成功。</span></label>
+<label class="check"><input type="checkbox"><span>模型各面完整，材质、体积、动作和点选结果已经核对。</span></label>
+<label class="check"><input type="checkbox"><span>手机竖屏、横屏都能看清主体，仍能滚动文章和关闭展台。</span></label>
+<label class="check"><input type="checkbox"><span>模拟文件缺失时有明确提示，恢复文件后可以重试。</span></label>
+<label class="check"><input type="checkbox"><span>署名和使用许可已核实，发布目录不含私人材料，已保留可回退版本。</span></label></div>
+<div class="callout tip"><div class="callout-title">完成第一版</div>当你能从空目录开始，打开一个蓝色方块，换上自己的模型，再准确说出网页里哪一块要改，这套流程就已经跑通。下一个作品只要换掉素材和交互目标，就可以继续复用。</div>
+    </article>
+  </div>
+  <footer>Liu Mozz　·　AI + 3D 创作工作流　·　<a class="back" href="#contents">回到目录 ↑</a></footer>
+  <script>
+    for (const diagram of document.querySelectorAll('.diagram-box')) {
+      const toggle = document.createElement('button')
+      toggle.type = 'button'
+      toggle.className = 'magnify'
+      toggle.textContent = '放大查看'
+      toggle.setAttribute('aria-pressed','false')
+      toggle.onclick = () => {
+        const large = diagram.classList.toggle('large')
+        toggle.textContent = large ? '恢复原图' : '放大查看'
+        toggle.setAttribute('aria-pressed',String(large))
+        diagram.scrollLeft = 0
+        diagram.scrollIntoView({block:'center'})
+      }
+      diagram.nextElementSibling.append(toggle)
+    }
+    for (const group of document.querySelectorAll('.checklist')) {
+      const update = () => {
+        const values = group.querySelectorAll('input')
+        group.querySelector('.progress').textContent =
+          group.querySelectorAll('input:checked').length + ' / ' + values.length
+      }
+      group.addEventListener('change',update)
+      update()
+    }
+    const links = [...document.querySelectorAll('.toc a')]
+    const headings = links.map(a=>document.querySelector(a.hash))
+    let current
+    function track() {
+      const section = headings.filter(h=>h.getBoundingClientRect().top<=110).length || 1
+      if (current === section) return
+      current = section
+      for (const a of links) a.removeAttribute('aria-current')
+      links[section-1].setAttribute('aria-current','location')
+    }
+    window.addEventListener('scroll',track,{passive:true})
+    track()
+    for (const button of document.querySelectorAll('.copy-btn')) {
+      const label = button.textContent
+      const target = button.closest('.code-block,.ref').querySelector('code')
+      let timer
+      button.onclick = async () => {
+        clearTimeout(timer)
+        let done = false
+        if (window.self === window.top && navigator.clipboard) {
+          try { await navigator.clipboard.writeText(target.textContent); done = true } catch {}
+        }
+        if (!done) {
+          const selection = getSelection()
+          selection.selectAllChildren(target)
+          try { done = document.execCommand('copy') } catch {}
+          if (done) selection.removeAllRanges()
+        }
+        button.textContent = done ? '已复制' : '已选中，请手动复制'
+        timer = setTimeout(()=>button.textContent=label,2500)
+      }
+    }
+  </script>
+</body>
+</html>

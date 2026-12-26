@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <title>从线框到实体的立方体和鼠标指针</title>
+  <defs>
+    <linearGradient id="sky" x2=".86" y2="1"><stop stop-color="#dfd9ff"/><stop offset="1" stop-color="#b4b5fa"/></linearGradient>
+    <linearGradient id="face" x2=".25" y2="1"><stop stop-color="#ff955f"/><stop offset="1" stop-color="#ff6027"/></linearGradient>
+    <pattern id="grid" width="84" height="42" patternUnits="userSpaceOnUse">
+      <path d="M0 0L84 42M0 42L84 0" stroke="#7976c6" opacity=".24" stroke-width="1.5"/>
+    </pattern>
+    <path id="star" d="M0-25Q3-3 25 0Q3 3 0 25Q-3 3-25 0Q-3-3 0-25"/>
+    <circle id="node" r="8" stroke="#423971" stroke-width="4" fill="#fffcf0"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H800V450H0z"/>
+  <path fill="url(#grid)" d="M0 0H800V450H0z"/>
+  <ellipse cx="399" cy="372" rx="172" ry="24" fill="#7661bf" opacity=".36"/>
+  <g transform="rotate(-17 395 218)">
+    <ellipse cx="395" cy="218" rx="319" ry="85" stroke="#fffcf4" stroke-width="5"/>
+    <circle cx="94" cy="190" r="15" fill="#423971"/>
+    <circle cx="642" cy="164" r="11" fill="#ff7639"/>
+  </g>
+  <path d="M251 129L393 58L535 129V291L393 362L251 291Z" fill="#eae4ff"/>
+  <path d="M251 129L393 58L535 129L393 200Z" fill="#ffdb96"/>
+  <path d="M393 200L535 129V291L393 362Z" fill="url(#face)"/>
+  <path d="M251 129L393 200V362L251 291Z" fill="#f6f2ff"/>
+  <g stroke="#423971" stroke-linejoin="round">
+    <path d="M251 129L393 58L535 129V291L393 362L251 291ZM251 129L393 200L535 129M393 200V362" stroke-width="6"/>
+    <path d="M298 153V315M346 176V338M251 183L393 254M251 237L393 308M298 105L440 176M346 82L488 153M298 153L440 82M346 176L488 105" stroke-width="3.5"/>
+  </g>
+  <use href="#node" x="251" y="129"/><use href="#node" x="393" y="200"/><use href="#node" x="251" y="291"/>
+  <use href="#node" x="393" y="362"/><use href="#node" x="393" y="58"/><use href="#node" x="535" y="129"/>
+  <path d="M485 248L511 367L540 336L575 384L602 364L566 318L605 305Z" fill="#423971" stroke="#423971" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M484 238L510 357L539 326L574 374L601 354L565 308L604 295Z" fill="#fffcf0" stroke="#423971" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M461 238L440 232M468 216L454 198M493 213L498 190" stroke="#fff5d6" stroke-width="7" stroke-linecap="round"/>
+  <use href="#star" x="150" y="110" fill="#ff742e"/><use href="#star" x="667" y="267" fill="#fffbee"/>
+  <use href="#star" x="197" y="384" fill="#fffbee" transform="scale(.85)"/>
+</svg>

@@ -72,7 +72,10 @@ function inspect(file,section,side={}){
  const rendered=html?{}:renderMarkdown(body.replace(/^#\s+([^\n]+)\n/, (s,h)=>h.trim()===title?'':s))
  const cover=m.cover||['webp','svg','png','jpg','jpeg'].map(ext=>'covers/'+id+'.'+ext).find(name=>fs.existsSync('assets/'+name))
  if(cover&&(!/^[\p{L}\p{N}_./-]+\.(webp|png|jpg|jpeg|svg|avif)$/iu.test(cover)||cover.includes('..')||!fs.existsSync('assets/'+cover)))throw Error('封面文件不存在 '+cover)
- const plain=html?'':text(rendered.article)
+ // Only article content belongs in search. Leave games and lab source code out.
+ const plain=html
+  ? (section==='posts'?text(body.match(/<article\b[^>]*>([\s\S]*?)<\/article>/i)?.[1]||''):'')
+  : text(rendered.article)
  const summary=m.description||m.summary||plain.slice(0,92)
  return {section,file,bundle,id,html,date,updated,title,tags,category,kind,route,payload,cover,summary,plain,...rendered}
 }

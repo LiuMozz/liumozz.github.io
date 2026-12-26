@@ -57,3 +57,13 @@ test('条目使用全页链接，只有独立预览按钮加载弹窗内容',()=
   assert.equal((content.match(/data-open=/g)||[]).length,1)
  }
 })
+
+test('独立 HTML 教程按技术文章收录，检索正文不包含脚本和页头',t=>{
+ const root=fixture(t),file=path.join(root,'guide.html')
+ fs.writeFileSync(file,'<title>教程</title><meta name="blog-category" content="技术"><header>导航</header><article><p>权重绘制</p><script>hidden()</script></article>')
+ add([file,'--section','posts'],root)
+ const [p]=catalog(path.join(root,'content'))
+ assert.equal(p.kind,'技术')
+ assert.equal(p.route,'html/guide/index.html')
+ assert.equal(p.plain,'权重绘制')
+})

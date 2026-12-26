@@ -19,10 +19,11 @@ function card(ctx,p,more=false){
 }
 function shelf(ctx,items,title,home=false){
  const kinds=unique(items.map(p=>p.kind)).sort((a,b)=>Number(b==='技术')-Number(a==='技术'))
+ const showFilters=kinds.length>1||(kinds.length===1&&(home||ctx.section==='posts'))
  const filters=['全部',...kinds.filter(k=>k!=='全部'&&k!=='实验室'),...kinds.includes('实验室')?['实验室']:[]]
  return `<section class="wrap latest" id="latest"><div class="sectionHead row">
  <h2 class="row">${icon('burst')}<span id="sectionName">${e(title)}</span></h2>
- ${kinds.length>1?`<div class="filters row" aria-label="内容分类">${filters.map((k,i)=>`<button data-filter="${e(k)}" aria-pressed="${i===0}">${e(k)}</button>`).join('')}</div>`:''}</div>
+ ${showFilters?`<div class="filters row" aria-label="内容分类">${filters.map((k,i)=>`<button data-filter="${e(k)}" aria-pressed="${i===0}">${e(k)}</button>`).join('')}</div>`:''}</div>
  <div class="cards" aria-live="polite">${items.map(p=>card(ctx,p,!home)).join('')}</div>
  ${items.length?'':'<p>暂时没有公开内容。</p>'}
  <div class="browse row">${(home?['posts','archives']:['archives','tags']).map(id=>`<a class="row" href="${ctx.u(id)}">${ctx.site.sections[id][0]}${icon('arrow')}</a>`).join('')}</div></section>`
